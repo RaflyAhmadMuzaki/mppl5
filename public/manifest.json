@@ -1,0 +1,29 @@
+{
+  "name": "SIMPEL - Pengaduan Lingkungan Kota",
+  "short_name": "SIMPEL",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#c1121f",
+  "description": "Layanan Pengaduan Online dan Aspirasi Lingkungan Hidup Kota Terpadu",
+  "lang": "id",
+  "dir": "ltr",
+  "categories": ["government", "public-service", "utilities"],
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
+

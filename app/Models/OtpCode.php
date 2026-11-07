@@ -32,7 +32,7 @@ class OtpCode extends Model
     {
         return [
             'expires_at' => 'datetime',
-            'is_used'    => 'boolean',
+            'is_used' => 'boolean',
         ];
     }
 

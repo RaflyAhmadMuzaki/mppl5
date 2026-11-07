@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description"
-    content="SIPELIK - Layanan Aspirasi dan Pengaduan Online Lingkungan Kota. Sampaikan laporan kerusakan lingkungan langsung kepada dinas berwenang.">
+    content="SIMPEL - Layanan Aspirasi dan Pengaduan Online Lingkungan Kota. Sampaikan laporan kerusakan lingkungan langsung kepada dinas berwenang.">
   <title>SIMPEL - Layanan Pengaduan Online Lingkungan Kota</title>
 
   <!-- Google Fonts: Plus Jakarta Sans -->
@@ -17,6 +17,18 @@
   <!-- Leaflet CSS & JS for Geospatial Mapping -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Application Favicon -->
+  <link rel="icon" type="image/png" href="/icon.png">
+
+  <!-- Progressive Web App (PWA) Manifest & Meta Tags -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#c1121f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SIMPEL">
+  <link rel="apple-touch-icon" href="/icon.png">
 
   <!-- Application Stylesheet -->
   <link rel="stylesheet" href="styles.css">
@@ -38,17 +50,13 @@
           </svg>
         </button>
         <div class="nav-brand">
-          <a href="#home" class="brand-link" id="brandHomeLink">
-            <div class="brand-emblem" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
-                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
-              </svg>
+          <a href="#home" class="brand-link" id="brandHomeLink" style="display:flex; align-items:center; gap:0.85rem; text-decoration:none;">
+            <div class="brand-emblem" aria-hidden="true" style="width:52px; height:52px; background:transparent; overflow:hidden; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              <img src="/icon.png" alt="Logo SIMPEL" style="width:100%; height:100%; object-fit:contain; display:block;" onerror="this.onerror=null; this.parentElement.innerHTML='<svg width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2.2\'><path d=\'M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z\'></path></svg>'">
             </div>
-            <div class="brand-text">
-              <span class="brand-main">SIMPEL</span>
-              <span class="brand-sub">Pengaduan Lingkungan Kota</span>
+            <div class="brand-text" style="display:flex; flex-direction:column; justify-content:center; line-height:1.15;">
+              <span class="brand-main" style="font-size:1.35rem; font-weight:900; letter-spacing:-0.3px; color:#b91c1c;">SIMPEL</span>
+              <span class="brand-sub" style="font-size:0.75rem; font-weight:700; color:#475569; letter-spacing:0.2px;">PENGADUAN LINGKUNGAN KOTA</span>
             </div>
           </a>
         </div>
@@ -92,11 +100,8 @@
   <aside class="citizen-side-drawer" id="citizenMobileDrawer" aria-label="Navigasi Samping SIMPEL">
     <div class="citizen-drawer-header">
       <div class="citizen-drawer-brand">
-        <div class="brand-emblem" aria-hidden="true" style="width:34px;height:34px;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
-            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
-          </svg>
+        <div class="brand-emblem" aria-hidden="true" style="width:34px;height:34px; background:transparent; overflow:hidden; display:flex; align-items:center; justify-content:center;">
+          <img src="/icon.png" alt="Logo SIMPEL" style="width:100%; height:100%; object-fit:contain; display:block;" onerror="this.onerror=null; this.parentElement.innerHTML='<svg width=\'18\' height=\'18\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2.2\'><path d=\'M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z\'></path></svg>'">
         </div>
         <div class="brand-text">
           <span class="brand-main" style="font-size:1.1rem;">SIMPEL</span>
@@ -242,7 +247,13 @@
             <!-- Banner Panduan LAPOR! -->
             <div class="guide-banner">
               <span>Perhatikan Tata Cara Menyampaikan Pengaduan Yang Baik dan Benar.</span>
-              <button type="button" class="guide-link-btn" id="btnOpenGuide">Lihat Panduan</button>
+              <button type="button" class="guide-link-btn" id="btnOpenGuide" onclick="window.openPanduanModal()">Lihat Panduan</button>
+            </div>
+
+            <!-- Banner Peringatan Wajib Masuk Akun Warga -->
+            <div id="guestLaporNotice" class="alert-box" style="background:#fef2f2; border:1px solid #fecaca; color:#991b1b; display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; padding:0.75rem 1rem; border-radius:6px; font-size:0.875rem;">
+              <span><strong>Akses Pengaduan:</strong> Anda harus masuk menggunakan email untuk dapat mengirimkan laporan resmi ke dinas.</span>
+              <button type="button" onclick="window.openLoginModal()" style="background:#b91c1c; color:#fff; border:none; padding:0.35rem 0.85rem; border-radius:4px; font-weight:700; cursor:pointer; font-size:0.8rem; white-space:nowrap; margin-left:0.5rem;">Masuk Akun</button>
             </div>
 
             <!-- Formulir Input -->
@@ -482,45 +493,32 @@
         </div>
       </section>
 
-      <!-- Banner Jumlah Laporan Sekarang (Merah LAPOR! dengan Counter Dinamis) -->
-      <section class="counter-red-banner">
-        <h3 class="counter-heading">JUMLAH LAPORAN SEKARANG</h3>
-        <div class="counter-huge-number" id="hugeCounter">2712304</div>
-        <p class="counter-sub">Data laporan masyarakat terintegrasi secara langsung.</p>
-      </section>
-
-      <!-- Instansi Terhubung & Ringkasan Wilayah -->
-      <section class="connected-instansi-section">
-        <h3 class="instansi-heading">INSTANSI TERHUBUNG DI KOTA</h3>
-        <div class="instansi-stats-row">
-          <div class="instansi-stat-box">
-            <span class="instansi-num">6</span>
-            <span class="instansi-lbl">Kecamatan Kota</span>
+      <!-- Banner Instalasi PWA (Progressive Web App) — Hanya untuk Guest & Masyarakat -->
+      <section id="pwaInstallBanner" class="pwa-install-banner">
+        <div class="pwa-banner-card">
+          <div class="pwa-banner-left">
+            <div class="pwa-icon-box">
+              <img src="/icon.png" alt="Logo SIMPEL" class="pwa-app-icon">
+            </div>
+            <div class="pwa-banner-text">
+              <div class="pwa-badge">APLIKASI RESMI KOTA</div>
+              <h3 class="pwa-title">Install Aplikasi SIMPEL untuk Akses Lebih Cepat</h3>
+              <p class="pwa-subtitle">Pasang langsung di layar utama smartphone atau desktop Anda. Buka aplikasi tanpa browser, lebih hemat kuota, dan akses form laporan lebih lancar.</p>
+            </div>
           </div>
-          <div class="instansi-stat-box">
-            <span class="instansi-num">1</span>
-            <span class="instansi-lbl">Dinas Lingkungan Hidup</span>
+          <div class="pwa-banner-actions">
+            <button type="button" id="btnPwaInstall" class="btn-pwa-install">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Install Aplikasi</span>
+            </button>
+            <div id="pwaIosHint" class="pwa-ios-hint hidden">
+              <span>💡 <strong>Pengguna iOS (iPhone/iPad):</strong> Tekan ikon <strong>Bagikan (Share)</strong> di Safari, lalu pilih <strong>'Tambah ke Layar Utama' (Add to Home Screen)</strong>.</span>
+            </div>
           </div>
-          <div class="instansi-stat-box">
-            <span class="instansi-num">12</span>
-            <span class="instansi-lbl">Satgas Kebersihan</span>
-          </div>
-          <div class="instansi-stat-box">
-            <span class="instansi-num">100%</span>
-            <span class="instansi-lbl">Pemerintah Kota</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Umpan Aduan Publik Terkini -->
-      <section class="public-feed-section" id="publicFeedSection">
-        <div class="section-title-wrap">
-          <h3 class="section-title">Laporan Masuk Terkini</h3>
-          <p class="section-desc">Transparansi publik tindak lanjut laporan lingkungan masyarakat.</p>
-        </div>
-
-        <div id="homeRecentReports" class="feed-grid">
-          <!-- Diisi secara dinamis -->
         </div>
       </section>
     </div>
@@ -532,23 +530,61 @@
       <section class="page-container">
         <div class="page-header-strip">
           <div>
-            <h2 class="page-main-title">Laporan Masuk Terkini</h2>
-            <p class="page-main-desc">Seluruh laporan, aspirasi, dan aduan lingkungan masyarakat yang dihimpun secara real-time dan transparan.</p>
+            <h2 class="page-main-title">Daftar Aduan Lingkungan Kota</h2>
+            <p class="page-main-desc">Seluruh laporan, aspirasi, dan aduan masyarakat yang dihimpun secara real-time dan transparan dari database.</p>
           </div>
           <div style="display:flex; gap:0.5rem; align-items:center;">
-            <select id="filterFeedCategoryTab" class="field-select select-sm" aria-label="Saring kategori laporan">
-              <option value="ALL">Semua Kategori</option>
-              <option value="Sampah">Sampah</option>
-              <option value="Polusi Air">Limbah Air</option>
-              <option value="Polusi Udara">Polusi Udara</option>
-              <option value="Ruang Terbuka">Ruang Terbuka</option>
-              <option value="Drainase">Drainase</option>
-            </select>
+            <button type="button" class="btn-lapor-submit" style="padding:0.45rem 0.9rem; font-size:0.85rem;" onclick="window.switchTab('tabBeranda')">
+              + Buat Aduan Baru
+            </button>
           </div>
         </div>
 
-        <div id="feedRecentReportsTab" class="feed-grid">
-          <!-- Diisi secara dinamis oleh JavaScript -->
+        <!-- Tabel Transparansi Publik Mirip Meja Petugas (Tanpa Fitur Hapus/Edit) -->
+        <div class="admin-table-wrapper" style="margin-top:1rem; border:1px solid #e2e8f0; border-radius:10px; background:#fff; padding:1.25rem; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+          <div class="table-header-controls" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+            <!-- Filter Status -->
+            <div class="tab-filter-pills" id="publicStatusPills">
+              <button type="button" class="tab-pill active" data-status="ALL">Semua Aduan (<span id="pubCountAll">0</span>)</button>
+              <button type="button" class="tab-pill" data-status="Menunggu Verifikasi">Menunggu Verifikasi (<span id="pubCountPending">0</span>)</button>
+              <button type="button" class="tab-pill" data-status="Diproses">Sedang Diproses (<span id="pubCountProcess">0</span>)</button>
+              <button type="button" class="tab-pill" data-status="Selesai">Selesai Ditangani (<span id="pubCountDone">0</span>)</button>
+            </div>
+
+            <!-- Filter Kategori & Search Input -->
+            <div style="display:flex; gap:0.5rem; align-items:center; flex:1; max-width:500px; min-width:280px;">
+              <input type="search" id="publicSearchInput" class="field-input input-sm"
+                placeholder="Cari No. Tiket, Judul Aduan, atau Wilayah..." aria-label="Cari aduan publik">
+              <select id="filterFeedCategoryTab" class="field-select select-sm" aria-label="Saring kategori laporan" style="min-width:130px;">
+                <option value="ALL">Semua Kategori</option>
+                <option value="Sampah">Sampah</option>
+                <option value="Polusi Air">Limbah Air</option>
+                <option value="Polusi Udara">Polusi Udara</option>
+                <option value="Ruang Terbuka">Ruang Terbuka</option>
+                <option value="Drainase">Drainase</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="lapor-data-table">
+              <thead>
+                <tr>
+                  <th style="width:130px;">No. Tiket</th>
+                  <th style="width:95px;">Tanggal</th>
+                  <th style="width:140px;">Kategori &amp; Wilayah</th>
+                  <th>Judul &amp; Uraian Aduan</th>
+                  <th style="width:115px; text-align:center;">Tingkat Urgensi</th>
+                  <th style="width:75px; text-align:center;">Lampiran</th>
+                  <th style="width:140px;">Status Penanganan</th>
+                  <th style="width:135px; text-align:center;">Dukungan &amp; Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="publicReportsTableBody">
+                <!-- Diisi secara dinamis dari database -->
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
     </div>
@@ -658,125 +694,183 @@
     <!-- TAB 5: TENTANG SIMPEL -->
     <!-- ============================================================== -->
     <div id="tabTentang" class="tab-page hidden">
-      <section class="page-container narrow-container">
-        <div class="tentang-hero-card">
-          <div class="tentang-header-badge">
-            <span class="gov-text-badge">PORTAL RESMI PELAPORAN LINGKUNGAN HIDUP KOTA</span>
-          </div>
-          <h2 class="tentang-title">Tentang SIMPEL</h2>
-          <p class="tentang-lead">
-            <strong>SIMPEL (Sistem Informasi Pelaporan Lingkungan Kota)</strong> adalah platform layanan publik digital
-            terpadu yang dirancang untuk menjembatani partisipasi aktif masyarakat dengan instansi kedinasan pemerintah kota
-            dalam menjaga, memulihkan, dan mengawasi kelestarian lingkungan hidup perkotaan.
+
+      <!-- HERO BANNER -->
+      <div class="tnt-hero-banner" data-animate="fade-up">
+        <div class="tnt-hero-glow tnt-hero-glow-1"></div>
+        <div class="tnt-hero-glow tnt-hero-glow-2"></div>
+        <div class="tnt-hero-inner page-container">
+          <span class="tnt-hero-pill">PORTAL RESMI PELAPORAN LINGKUNGAN HIDUP KOTA</span>
+          <h1 class="tnt-hero-title">Tentang <span class="tnt-hero-accent">SIMPEL</span></h1>
+          <p class="tnt-hero-lead">
+            <strong>SIMPEL</strong> — Sistem Informasi Pelaporan Lingkungan Kota adalah platform digital satu pintu
+            yang menghubungkan warga dan instansi pemerintah dalam menjaga, memulihkan, dan mengawasi
+            kelestarian lingkungan hidup perkotaan secara transparan dan akuntabel.
           </p>
-
-          <div class="tentang-divider"></div>
-
-          <!-- Bagian 1: Latar Belakang & Visi Misi -->
-          <h3 class="tentang-subtitle">Latar Belakang & Urgensi Sistem</h3>
-          <p class="tentang-body-text">
-            Pertumbuhan kota yang pesat menghadirkan berbagai tantangan lingkungan hidup yang mendesak, mulai dari penumpukan sampah liar,
-            pencemaran limbah cair industri ke aliran sungai, polusi udara akibat pembakaran terbuka, hingga berkurangnya ruang terbuka hijau (RTH).
-            Sistem pengaduan konvensional seringkali lambat, sulit dilacak, dan memakan birokrasi panjang.
-            <strong>SIMPEL hadir sebagai solusi digital satu pintu (one-stop digital channel)</strong> yang transparan, akuntabel, dan dapat diakses oleh seluruh warga kota kapan saja dan di mana saja.
-          </p>
-
-          <div class="tentang-vision-mission-grid">
-            <div class="vm-card">
-              <h4>Visi SIMPEL</h4>
-              <p>Mewujudkan tata kelola lingkungan perkotaan yang bersih, sehat, berkelanjutan, dan tanggap krisis berbasis partisipasi inklusif seluruh lapisan masyarakat.</p>
-            </div>
-            <div class="vm-card">
-              <h4>Misi SIMPEL</h4>
-              <p>Menyediakan sarana aduan yang cepat dan akurat, mempercepat respon tim lapangan lintas instansi, serta menyajikan data analitik lingkungan yang transparan untuk kebijakan publik.</p>
-            </div>
-          </div>
-
-          <!-- Bagian 2: 5 Pilar Keunggulan SIMPEL -->
-          <h3 class="tentang-subtitle">5 Pilar Layanan Unggulan SIMPEL</h3>
-          <div class="features-pill-grid">
-            <div class="feat-card">
-              <h4>01. Login Aman Passwordless (OTP Email)</h4>
-              <p>Warga tidak perlu mengingat kata sandi rumit. Cukup masukkan email aktif, kode OTP 6 digit dikirimkan langsung untuk otentikasi instan dan pembuatan akun otomatis.</p>
-            </div>
-            <div class="feat-card">
-              <h4>02. Geotagging & Pemetaan Spasial Presisi</h4>
-              <p>Didukung peta interaktif Leaflet GIS. Pelapor dapat menyematkan koordinat lokasi kejadian secara akurat sehingga regu penanganan di lapangan dapat langsung menuju titik insiden.</p>
-            </div>
-            <div class="feat-card">
-              <h4>03. Transparansi & Pelacakan Tiket Terbuka</h4>
-              <p>Setiap aduan diberikan nomor registrasi unik (format LAP-XXXX-XXXX). Warga dapat memantau perkembangan penanganan, membaca catatan tindak lanjut petugas, dan memvalidasi hasil kerja dinas.</p>
-            </div>
-            <div class="feat-card">
-              <h4>04. Perlindungan Privasi (Anonim & Rahasia)</h4>
-              <p>Warga memiliki kebebasan untuk menyamarkan identitas pelapor (opsi Anonim) atau membatasi publikasi isi laporan (opsi Rahasia) demi keselamatan pelapor saat mengadukan pelanggaran serius.</p>
-            </div>
-            <div class="feat-card">
-              <h4>05. Manajemen Meja Kerja & Retensi Otomatis</h4>
-              <p>Meja kerja petugas dilengkapi validasi bukti foto, pembaruan status pengerjaan, ekspor rekapitulasi resmi format PDF, serta pembersihan otomatis aduan yang telah tuntas dalam 24 jam.</p>
-            </div>
-          </div>
-
-          <!-- Bagian 3: Ruang Lingkup Masalah Lingkungan -->
-          <h3 class="tentang-subtitle">Kategori Masalah Lingkungan yang Ditangani</h3>
-          <div class="scope-grid">
-            <div class="scope-item">
-              <span class="scope-badge">Sampah & Kebersihan</span>
-              <h5>Tumpukan Sampah Liar & TPS Ilegal</h5>
-              <p>Aduan penumpukan limbah padat di bahu jalan, lahan kosong, bantaran rel, atau area pemukiman yang tidak terangkut.</p>
-            </div>
-            <div class="scope-item">
-              <span class="scope-badge">Kualitas Air</span>
-              <h5>Pencemaran Sungai & Saluran Air</h5>
-              <p>Pembuangan limbah cair keruh atau berbau, endapan zat berbahaya, serta penyumbatan drainase utama perkotaan.</p>
-            </div>
-            <div class="scope-item">
-              <span class="scope-badge">Kualitas Udara</span>
-              <h5>Polusi Udara & Pembakaran Terbuka</h5>
-              <p>Aktivitas pembakaran sampah ilegal, asap pekat bengkel/industri tanpa cerobong filtrasi, dan bau menyengat berkepanjangan.</p>
-            </div>
-            <div class="scope-item">
-              <span class="scope-badge">Tata Ruang & Hijau</span>
-              <h5>Kerusakan Taman & Pohon Rawan Tumbang</h5>
-              <p>Fasilitas bangku/alat bermain taman publik yang rusak, penebangan pohon liar, atau dahan lapuk yang membahayakan pengguna jalan.</p>
-            </div>
-          </div>
-
-          <!-- Bagian 4: Alur Kerja & Standar Waktu Penanganan (SLA) -->
-          <h3 class="tentang-subtitle">Alur Penanganan Laporan Warga</h3>
-          <div class="workflow-steps-horizontal">
-            <div class="wf-step">
-              <div class="wf-circle">1</div>
-              <h4>Warga Mengirim Aduan</h4>
-              <p>Mengisi form aduan, menyertakan bukti foto, memilih kecamatan, dan menyematkan pin peta digital.</p>
-            </div>
-            <div class="wf-step">
-              <div class="wf-circle">2</div>
-              <h4>Verifikasi Petugas</h4>
-              <p>Petugas memvalidasi keaslian laporan dan kelayakan bukti dalam waktu maksimal 1x24 jam.</p>
-            </div>
-            <div class="wf-step">
-              <div class="wf-circle">3</div>
-              <h4>Aksi Regu Lapangan</h4>
-              <p>Dinas Lingkungan Hidup atau Satpol PP menerjunkan tim teknis untuk menindaklanjuti lokasi.</p>
-            </div>
-            <div class="wf-step">
-              <div class="wf-circle">4</div>
-              <h4>Selesai & Retensi Data</h4>
-              <p>Laporan dinyatakan selesai dengan catatan resmi petugas. Data laporan selesai otomatis diarsipkan setelah 24 jam.</p>
-            </div>
-          </div>
-
-          <!-- Bagian 5: Komitmen Pemerintah Kota -->
-          <div class="tentang-cta-box">
-            <h4>Bersama Menjaga Lingkungan Kota Kita</h4>
-            <p>
-              Setiap laporan yang Anda sampaikan merupakan langkah nyata dalam menjaga kualitas hidup dan masa depan kota yang berkelanjutan.
-              Gunakan layanan SIMPEL secara bijak, bertanggung jawab, dan sertakan informasi yang objektif demi kelancaran proses validasi petugas.
-            </p>
-          </div>
-
         </div>
+        <div class="tnt-hero-wave">
+          <svg viewBox="0 0 1200 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,40 C300,80 900,0 1200,40 L1200,80 L0,80 Z" fill="#f8fafc"/>
+          </svg>
+        </div>
+      </div>
+
+      <section class="page-container tnt-body-section">
+
+        <!-- STAT COUNTER ROW -->
+        <div class="tnt-stats-row" data-animate="fade-up">
+          <div class="tnt-stat-card">
+            <div class="tnt-stat-num" data-count-to="9" data-suffix="+">0+</div>
+            <div class="tnt-stat-label">Laporan Masuk</div>
+          </div>
+          <div class="tnt-stat-card">
+            <div class="tnt-stat-num" data-count-to="3" data-suffix="">0</div>
+            <div class="tnt-stat-label">Instansi Terhubung</div>
+          </div>
+          <div class="tnt-stat-card">
+            <div class="tnt-stat-num" data-count-to="100" data-suffix="%">0%</div>
+            <div class="tnt-stat-label">Transparansi Publik</div>
+          </div>
+          <div class="tnt-stat-card">
+            <div class="tnt-stat-num" data-count-to="24" data-suffix=" Jam">0 Jam</div>
+            <div class="tnt-stat-label">Target Verifikasi</div>
+          </div>
+        </div>
+
+        <!-- VISI & MISI -->
+        <div class="tnt-section-label" data-animate="fade-up">Latar Belakang & Visi Misi</div>
+        <p class="tnt-body-text" data-animate="fade-up">
+          Pertumbuhan kota yang pesat menghadirkan tantangan kebersihan dan lingkungan, mulai dari tumpukan sampah,
+          pencemaran limbah saluran air, hingga polusi udara.
+          SIMPEL hadir sebagai saluran resmi terpadu agar warga dapat menyampaikan keluhan secara langsung, terdata, dan mudah dipantau tindak lanjutnya oleh dinas terkait.
+        </p>
+        <div class="tnt-vm-grid">
+          <div class="tnt-vm-card tnt-vm-visi" data-animate="slide-left">
+            <h3 class="tnt-vm-title">Visi</h3>
+            <p class="tnt-vm-body">Mewujudkan lingkungan perkotaan yang bersih, sehat, dan tertata melalui partisipasi aktif warga bersama instansi pemerintah.</p>
+          </div>
+          <div class="tnt-vm-card tnt-vm-misi" data-animate="slide-right">
+            <h3 class="tnt-vm-title">Misi</h3>
+            <p class="tnt-vm-body">Menyediakan layanan pengaduan yang mudah diakses, mempermudah koordinasi penanganan lapangan, dan menyajikan status penanganan yang transparan.</p>
+          </div>
+        </div>
+
+        <!-- 5 PILAR -->
+        <div class="tnt-section-label" data-animate="fade-up">Pilar Layanan Utama</div>
+        <div class="tnt-pillar-grid">
+          <div class="tnt-pillar-card" data-animate="fade-up" style="--delay:0.05s">
+            <div class="tnt-pillar-num">01</div>
+            <h4 class="tnt-pillar-title">Akses Cepat dengan OTP</h4>
+            <p class="tnt-pillar-body">Warga dapat masuk langsung menggunakan kode verifikasi email tanpa perlu menghafal kata sandi rumit.</p>
+          </div>
+          <div class="tnt-pillar-card" data-animate="fade-up" style="--delay:0.1s">
+            <div class="tnt-pillar-num">02</div>
+            <h4 class="tnt-pillar-title">Penandaan Lokasi Presisi</h4>
+            <p class="tnt-pillar-body">Peta digital interaktif memudahkan pelapor menentukan titik kejadian agar petugas lapangan segera menemukan lokasi.</p>
+          </div>
+          <div class="tnt-pillar-card" data-animate="fade-up" style="--delay:0.15s">
+            <div class="tnt-pillar-num">03</div>
+            <h4 class="tnt-pillar-title">Pelacakan Nomor Tiket</h4>
+            <p class="tnt-pillar-body">Setiap aduan memiliki kode tiket resmi untuk memantau tahapan penanganan dan catatan petugas secara berkala.</p>
+          </div>
+          <div class="tnt-pillar-card" data-animate="fade-up" style="--delay:0.2s">
+            <div class="tnt-pillar-num">04</div>
+            <h4 class="tnt-pillar-title">Opsi Perlindungan Identitas</h4>
+            <p class="tnt-pillar-body">Tersedia opsi Anonim dan Rahasia bagi warga yang memerlukan perlindungan privasi saat menyampaikan keluhan.</p>
+          </div>
+          <div class="tnt-pillar-card" data-animate="fade-up" style="--delay:0.25s">
+            <div class="tnt-pillar-num">05</div>
+            <h4 class="tnt-pillar-title">Pencatatan & Arsip Resmi</h4>
+            <p class="tnt-pillar-body">Setiap laporan yang rampung ditindaklanjuti akan diarsipkan permanen untuk pertanggungjawaban publik.</p>
+          </div>
+        </div>
+
+        <!-- KATEGORI LINGKUNGAN -->
+        <div class="tnt-section-label" data-animate="fade-up">Ruang Lingkup Masalah Lingkungan</div>
+        <div class="tnt-cat-grid">
+          <div class="tnt-cat-card tnt-cat-sampah" data-animate="fade-up" style="--delay:0.05s">
+            <span class="tnt-cat-badge">Kebersihan</span>
+            <h5 class="tnt-cat-title">Sampah Liar & Kebersihan Jalan</h5>
+            <p class="tnt-cat-desc">Aduan tumpukan limbah di fasilitas publik, bahu jalan, atau area pemukiman yang belum terangkut.</p>
+          </div>
+          <div class="tnt-cat-card tnt-cat-air" data-animate="fade-up" style="--delay:0.1s">
+            <span class="tnt-cat-badge">Perairan</span>
+            <h5 class="tnt-cat-title">Saluran Air & Limbah Cair</h5>
+            <p class="tnt-cat-desc">Pembuangan limbah keruh/berbau dan sumbatan drainase utama yang berisiko menimbulkan luapan genangan.</p>
+          </div>
+          <div class="tnt-cat-card tnt-cat-udara" data-animate="fade-up" style="--delay:0.15s">
+            <span class="tnt-cat-badge">Udara</span>
+            <h5 class="tnt-cat-title">Asap Tebal & Bau Menyengat</h5>
+            <p class="tnt-cat-desc">Aktivitas pembakaran sampah terbuka atau emisi cerobong yang mengganggu kenyamanan permukiman.</p>
+          </div>
+          <div class="tnt-cat-card tnt-cat-hijau" data-animate="fade-up" style="--delay:0.2s">
+            <span class="tnt-cat-badge">Ruang Publik</span>
+            <h5 class="tnt-cat-title">Taman & Pohon Rawan Tumbang</h5>
+            <p class="tnt-cat-desc">Kerusakan sarana taman kota atau dahan rapuh di tepi jalan yang membahayakan keselamatan pengguna.</p>
+          </div>
+        </div>
+
+        <!-- ALUR PENANGANAN (TIMELINE) -->
+        <div class="tnt-section-label" data-animate="fade-up">Tahapan Penanganan Laporan</div>
+        <div class="tnt-timeline">
+          <div class="tnt-tl-item" data-animate="slide-left">
+            <div class="tnt-tl-step">
+              <div class="tnt-tl-circle">1</div>
+              <div class="tnt-tl-line"></div>
+            </div>
+            <div class="tnt-tl-content">
+              <h4 class="tnt-tl-title">Pengiriman Laporan</h4>
+              <p class="tnt-tl-body">Warga melengkapi formulir aduan, melampirkan foto bukti, dan menandai titik lokasi pada peta.</p>
+              <span class="tnt-tl-tag">Formulir + Foto + Titik Peta</span>
+            </div>
+          </div>
+          <div class="tnt-tl-item" data-animate="slide-right">
+            <div class="tnt-tl-step">
+              <div class="tnt-tl-circle">2</div>
+              <div class="tnt-tl-line"></div>
+            </div>
+            <div class="tnt-tl-content">
+              <h4 class="tnt-tl-title">Pemeriksaan dan Verifikasi</h4>
+              <p class="tnt-tl-body">Petugas memeriksa kejelasan informasi dan kesesuaian instansi tujuan dalam waktu 1x24 jam kerja.</p>
+              <span class="tnt-tl-tag">Maksimal 24 Jam Kerja</span>
+            </div>
+          </div>
+          <div class="tnt-tl-item" data-animate="slide-left">
+            <div class="tnt-tl-step">
+              <div class="tnt-tl-circle">3</div>
+              <div class="tnt-tl-line"></div>
+            </div>
+            <div class="tnt-tl-content">
+              <h4 class="tnt-tl-title">Tindak Lanjut Lapangan</h4>
+              <p class="tnt-tl-body">Dinas terkait menurunkan petugas operasional untuk menangani persoalan di titik lokasi kejadian.</p>
+              <span class="tnt-tl-tag">Penanganan Lapangan</span>
+            </div>
+          </div>
+          <div class="tnt-tl-item" data-animate="slide-right">
+            <div class="tnt-tl-step">
+              <div class="tnt-tl-circle tnt-tl-circle-done">&#10003;</div>
+              <div class="tnt-tl-line tnt-tl-line-last"></div>
+            </div>
+            <div class="tnt-tl-content">
+              <h4 class="tnt-tl-title">Penyelesaian dan Arsip</h4>
+              <p class="tnt-tl-body">Petugas memberikan catatan hasil penyelesaian dan memperbarui status laporan menjadi selesai.</p>
+              <span class="tnt-tl-tag tnt-tl-tag-done">Status Selesai</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CTA BOTTOM -->
+        <div class="tnt-cta-section" data-animate="fade-up">
+          <div class="tnt-cta-glow"></div>
+          <div class="tnt-cta-content">
+            <h3 class="tnt-cta-title">Bersama Menjaga Kebersihan dan Kelestarian Kota</h3>
+            <p class="tnt-cta-body">
+              Laporan Anda membantu dinas terkait bertindak lebih cepat. Sampaikan informasi dengan jelas dan cantumkan lokasi yang tepat agar penanganan dapat berjalan efektif.
+            </p>
+            <button type="button" class="tnt-cta-btn" onclick="window.switchTab('tabBeranda')">Kirim Pengaduan</button>
+          </div>
+        </div>
+
       </section>
     </div>
 
@@ -972,11 +1066,11 @@
 
   <!-- MODAL PANDUAN PENGADUAN LAPOR! -->
   <div id="modalPanduan" class="lapor-modal-backdrop hidden" role="dialog" aria-modal="true"
-    aria-labelledby="modalPanduanTitle">
+    aria-labelledby="modalPanduanTitle" onclick="if(event.target===this)window.closePanduanModal()">
     <div class="lapor-modal-dialog modal-dialog-md">
       <div class="modal-top">
         <h3 id="modalPanduanTitle" class="modal-title-text">Panduan Menyampaikan Pengaduan yang Baik</h3>
-        <button type="button" class="modal-close-icon" id="btnClosePanduan" aria-label="Tutup panduan">&times;</button>
+        <button type="button" class="modal-close-icon" id="btnClosePanduan" onclick="window.closePanduanModal()" aria-label="Tutup panduan">&times;</button>
       </div>
       <div class="modal-content-area guide-content">
         <h4>Tata Cara Penyampaian Aduan Lingkungan:</h4>

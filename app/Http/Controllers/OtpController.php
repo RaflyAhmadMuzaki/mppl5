@@ -7,7 +7,10 @@ use App\Models\OtpCode;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 class OtpController extends Controller
 {
@@ -36,22 +39,22 @@ class OtpController extends Controller
 
         // Simpan OTP baru ke database, expired dalam 5 menit
         OtpCode::create([
-            'email'      => $email,
-            'otp_code'   => $otpCode,
+            'email' => $email,
+            'otp_code' => $otpCode,
             'expires_at' => now()->addMinutes(5),
-            'is_used'    => false,
+            'is_used' => false,
         ]);
 
         // Kirim email OTP via Laravel Mail (tersimpan di log)
         try {
             Mail::to($email)->send(new SendOtpMail($otpCode));
         } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::warning('Mail send notice: ' . $e->getMessage());
+            Log::warning('Mail send notice: '.$e->getMessage());
         }
 
         return response()->json([
-            'success'  => true,
-            'message'  => 'Kode OTP telah diproses untuk ' . $email . '. Berlaku selama 5 menit.',
+            'success' => true,
+            'message' => 'Kode OTP telah dikirim ke email '.$email.'. Berlaku selama 5 menit.',
             'otp_code' => $otpCode,
         ]);
     }
@@ -59,20 +62,19 @@ class OtpController extends Controller
     /**
      * POST /api/verify-otp
      *
-     * Memverifikasi kode OTP, lalu membuat atau mengambil akun user masyarakat.
+     * Memverifikasi kode OTP dan melakukan auto-register jika pengguna belum terdaftar.
      */
     public function verifyOtp(Request $request): JsonResponse
     {
-        // Validasi payload JSON
-        $validated = $request->validate([
-            'email'    => ['required', 'email', 'max:255'],
+        $request->validate([
+            'email' => ['required', 'email', 'max:255'],
             'otp_code' => ['required', 'string', 'size:6'],
         ]);
 
-        $email   = $validated['email'];
-        $otpCode = $validated['otp_code'];
+        $email = strtolower(trim($request->email));
+        $otpCode = trim($request->otp_code);
 
-        // Cari OTP yang valid: cocok, belum digunakan, dan belum expired
+        // 1. Verifikasi kode OTP: cocok, belum dipakai, belum kedaluwarsa
         $otp = OtpCode::where('email', $email)
             ->where('otp_code', $otpCode)
             ->where('is_used', false)
@@ -83,33 +85,54 @@ class OtpController extends Controller
         if (! $otp) {
             return response()->json([
                 'success' => false,
-                'message' => 'Kode OTP tidak valid atau sudah kedaluwarsa. Mohon minta kode baru.',
+                'message' => 'Kode OTP tidak valid atau sudah kedaluwarsa. Silakan minta kode baru.',
             ], 422);
         }
 
-        // Tandai OTP sebagai sudah digunakan
+        // 2. Tandai OTP sebagai sudah digunakan
         $otp->update(['is_used' => true]);
 
-        // Cari atau buat user baru dengan role 'masyarakat'
-        $user = User::firstOrCreate(
-            ['email' => $email],
-            [
-                // Ambil nama dari bagian sebelum @ sebagai nama default
-                'nama'     => ucwords(str_replace(['.', '_', '-'], ' ', explode('@', $email)[0])),
-                'password' => null,
-                'role'     => 'masyarakat',
-            ]
-        );
+        // 3. Cek apakah user sudah terdaftar di tabel users
+        $user = User::where('email', $email)->first();
+
+        // 4. Jika user belum ada, daftarkan otomatis secara aman dengan nama dinamis dari email
+        if (! $user) {
+            $defaultName = explode('@', $email)[0] ?: 'Warga SIMPEL';
+
+            try {
+                $user = User::create([
+                    'nama' => $defaultName,
+                    'email' => $email,
+                    'role' => 'masyarakat',
+                    'password' => null,
+                ]);
+            } catch (\Throwable $e) {
+                // Fallback jika database memiliki constraint NOT NULL pada kolom password
+                Log::warning('User::create dengan password null gagal, mencoba fallback: '.$e->getMessage());
+                $user = User::create([
+                    'nama' => $defaultName,
+                    'email' => $email,
+                    'role' => 'masyarakat',
+                    'password' => Hash::make(Str::random(32)),
+                ]);
+            }
+        }
+
+        // 5. Generate Sanctum token
+        $token = $user->createToken('authToken')->plainTextToken;
 
         return response()->json([
             'success' => true,
             'message' => 'Login berhasil.',
-            'user'    => [
-                'id'    => $user->id,
-                'name'  => $user->name,
+            'token' => $token,
+            'token_type' => 'Bearer',
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name ?? 'Warga SIMPEL',
+                'nama' => $user->nama ?? $user->name ?? 'Warga SIMPEL',
                 'email' => $user->email,
-                'role'  => $user->role,
+                'role' => $user->role ?? 'masyarakat',
             ],
-        ]);
+        ], 200);
     }
 }

@@ -13,7 +13,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Bebaskan seluruh route API dan logout dari verifikasi token CSRF
+        $middleware->validateCsrfTokens(except: [
+            'api/*',
+            'admin/logout',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

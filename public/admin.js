@@ -5,6 +5,120 @@
 
 const SEED_DATA = [
   {
+    id: "LAP-2026-9555",
+    type: "PENGADUAN",
+    title: "got mampet",
+    description: "Saluran air got mampet dan air meluap ke badan jalan saat hujan deras.",
+    date: "2026-10-23",
+    category: "Sampah",
+    district: "Jakarta",
+    agency: "Dinas Lingkungan Hidup Kota",
+    address: "Jl. Sudirman Kav 21, Jakarta",
+    lat: -6.2088,
+    lng: 106.8456,
+    status: "Menunggu Verifikasi",
+    reporterName: "Warga SIMPEL",
+    isAnonymous: false,
+    isSecret: false,
+    officerNote: "Laporan baru diterima sistem. Menunggu pemeriksaan verifikator dinas terkait.",
+    photoUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='260' viewBox='0 0 400 260'><rect width='400' height='260' fill='%23991b1b'/><text x='200' y='130' font-family='sans-serif' font-size='16' font-weight='bold' fill='%23fee2e2' text-anchor='middle'>Bukti Got Mampet Jakarta</text></svg>"
+  },
+  {
+    id: "LAP-2026-1002",
+    type: "PENGADUAN",
+    title: "got mampet",
+    description: "Drainase tersumbat sampah plastik dan lumpur tebal.",
+    date: "2026-10-28",
+    category: "Drainase",
+    district: "Sumedang",
+    agency: "Dinas Bina Marga dan Penataan Ruang",
+    address: "Jl. Prabu Geusan Ulun No. 45, Sumedang",
+    lat: -6.8584,
+    lng: 107.9266,
+    status: "Menunggu Verifikasi",
+    reporterName: "Warga SIMPEL",
+    isAnonymous: false,
+    isSecret: false,
+    officerNote: "Menunggu penugasan regu lapangan dinas wilayah Sumedang.",
+    photoUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='260' viewBox='0 0 400 260'><rect width='400' height='260' fill='%231e3a8a'/><text x='200' y='130' font-family='sans-serif' font-size='16' font-weight='bold' fill='%23dbeafe' text-anchor='middle'>Bukti Drainase Sumedang</text></svg>"
+  },
+  {
+    id: "LAP-2026-1277",
+    type: "PENGADUAN",
+    title: "got mampet",
+    description: "Genangan air saluran mampet mengganggu pengguna jalan dan pejalan kaki.",
+    date: "2026-10-28",
+    category: "Drainase",
+    district: "Bandung",
+    agency: "Dinas Sumber Daya Air dan Bina Marga",
+    address: "Jl. Dago No. 120, Coblong Bandung",
+    lat: -6.8841,
+    lng: 107.6139,
+    status: "Menunggu Verifikasi",
+    reporterName: "Warga SIMPEL",
+    isAnonymous: false,
+    isSecret: false,
+    officerNote: "Sedang dijadwalkan pengerukan oleh regu pemeliharaan drainase.",
+    photoUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='260' viewBox='0 0 400 260'><rect width='400' height='260' fill='%23334155'/><text x='200' y='130' font-family='sans-serif' font-size='16' font-weight='bold' fill='%23f1f5f9' text-anchor='middle'>Bukti Got Mampet Bandung</text></svg>"
+  },
+  {
+    id: "LAP-2026-2967",
+    type: "PENGADUAN",
+    title: "asep knalpot ganggu",
+    description: "Asap pekat dari bengkel uji emisi dan kendaraan berat mencemari udara sekitar pemukiman.",
+    date: "2026-10-22",
+    category: "Polusi Udara",
+    district: "Bandung",
+    agency: "Dinas Lingkungan Hidup Kota",
+    address: "Jl. Soekarno Hatta No. 400, Batununggal Bandung",
+    lat: -6.9452,
+    lng: 107.6305,
+    status: "Diproses",
+    reporterName: "Warga SIMPEL",
+    isAnonymous: false,
+    isSecret: false,
+    officerNote: "Petugas pengawas lingkungan dinas telah memberikan surat teguran.",
+    photoUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='260' viewBox='0 0 400 260'><rect width='400' height='260' fill='%23b45309'/><text x='200' y='130' font-family='sans-serif' font-size='16' font-weight='bold' fill='%23fef3c7' text-anchor='middle'>Bukti Emisi Asap</text></svg>"
+  },
+  {
+    id: "LAP-2026-6207",
+    type: "ASPIRASI",
+    title: "aspirasi",
+    description: "Usulan penambahan tempat sampah pilah organik dan anorganik di area publik.",
+    date: "2026-10-01",
+    category: "Lainnya",
+    district: "Sumedang",
+    agency: "Dinas Kebersihan & Ruang Terbuka Hijau",
+    address: "Alun-alun Sumedang Kota",
+    lat: -6.8584,
+    lng: 107.9266,
+    status: "Diproses",
+    reporterName: "Warga SIMPEL",
+    isAnonymous: false,
+    isSecret: false,
+    officerNote: "Usulan diteruskan ke bidang perencanaan sarana prasarana dinas.",
+    photoUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='260' viewBox='0 0 400 260'><rect width='400' height='260' fill='%23047857'/><text x='200' y='130' font-family='sans-serif' font-size='16' font-weight='bold' fill='%23ecfdf5' text-anchor='middle'>Aspirasi Sarpras</text></svg>"
+  },
+  {
+    id: "LAP-2026-5193",
+    type: "PENGADUAN",
+    title: "sampah mampet",
+    description: "Tumpukan kantong sampah plastik menutupi mulut saluran pembuangan air.",
+    date: "2026-10-17",
+    category: "Sampah",
+    district: "Bandung",
+    agency: "Dinas Lingkungan Hidup Kota",
+    address: "Jl. Cihampelas No. 88, Bandung",
+    lat: -6.8996,
+    lng: 107.6042,
+    status: "Diproses",
+    reporterName: "Warga SIMPEL",
+    isAnonymous: false,
+    isSecret: false,
+    officerNote: "Truk regu kuning telah diturunkan untuk pengangkutan sampah.",
+    photoUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='260' viewBox='0 0 400 260'><rect width='400' height='260' fill='%23475569'/><text x='200' y='130' font-family='sans-serif' font-size='16' font-weight='bold' fill='%23f8fafc' text-anchor='middle'>Bukti Sampah Saluran</text></svg>"
+  },
+  {
     id: "LAP-2026-0128",
     type: "PENGADUAN",
     title: "Tumpukan Sampah Liar di Pinggir Jalan",
@@ -30,7 +144,7 @@ const SEED_DATA = [
     description: "Aliran air sungai berubah warna keruh kehitaman dan mengeluarkan aroma menyengat, diduga limbah industri kecil.",
     date: "2026-10-09",
     category: "Polusi Air",
-    district: "Wonokromo",
+    district: "Menteng",
     agency: "Dinas Lingkungan Hidup Kota",
     address: "Bantaran Kali Surabaya, Jembatan Wonokromo",
     lat: -7.3012,
@@ -41,26 +155,6 @@ const SEED_DATA = [
     isSecret: false,
     officerNote: "Tim laboratorium lingkungan dinas telah mengambil sampel air untuk uji baku mutu laboratorium.",
     photoUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='260' viewBox='0 0 400 260'><rect width='400' height='260' fill='%230f172a'/><text x='200' y='120' font-family='sans-serif' font-size='16' font-weight='bold' fill='%2338bdf8' text-anchor='middle'>Bukti Pencemaran Air</text><text x='200' y='150' font-family='sans-serif' font-size='12' fill='%2394a3b8' text-anchor='middle'>Lokasi: Kali Wonokromo Surabaya</text></svg>"
-  },
-  {
-    id: "LAP-2026-0130",
-    type: "ASPIRASI",
-    title: "Perbaikan Pagar dan Bangku Fasilitas Taman Kota",
-    description: "Pagar pembatas area bermain anak patah dan bangku taman rusak akibat tertimpa dahan pohon lapuk.",
-    date: "2026-10-08",
-    category: "Ruang Terbuka",
-    district: "Menteng",
-    agency: "Dinas Kebersihan & Ruang Terbuka Hijau",
-    address: "Taman Menteng, Jakarta Pusat",
-    lat: -6.1969,
-    lng: 106.8361,
-    status: "Selesai",
-    reporterName: "Anonim",
-    isAnonymous: true,
-    isSecret: false,
-    completedAt: new Date().toISOString(),
-    officerNote: "Pagar telah diperbaiki dan bangku baru telah dipasang oleh petugas dinas pertamanan.",
-    photoUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='260' viewBox='0 0 400 260'><rect width='400' height='260' fill='%23064e3b'/><text x='200' y='120' font-family='sans-serif' font-size='16' font-weight='bold' fill='%23a7f3d0' text-anchor='middle'>Perbaikan Fasilitas RTH</text><text x='200' y='150' font-family='sans-serif' font-size='12' fill='%23ecfdf5' text-anchor='middle'>Status: Selesai Ditangani</text></svg>"
   },
   {
     id: "LAP-2026-0131",
@@ -77,7 +171,7 @@ const SEED_DATA = [
     status: "Diproses",
     reporterName: "Anonim",
     isAnonymous: true,
-    isSecret: true,
+    isSecret: false,
     officerNote: "Satpol PP dan petugas dinas mendatangi lokasi dan memberikan sanksi peringatan.",
     photoUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='260' viewBox='0 0 400 260'><rect width='400' height='260' fill='%233f3f46'/><text x='200' y='120' font-family='sans-serif' font-size='16' font-weight='bold' fill='%23fbbf24' text-anchor='middle'>Bukti Polusi Asap</text><text x='200' y='150' font-family='sans-serif' font-size='12' fill='%23f4f4f5' text-anchor='middle'>Lokasi: Blok C Cibiru Bandung</text></svg>"
   }
@@ -143,6 +237,56 @@ const INDONESIA_CITY_COORDS = {
   "bali": [-8.4095, 115.1889]
 };
 
+// ==========================================================================
+// SIMPEL ADMIN API HELPERS (Sinkronisasi Database MySQL via Laravel)
+// ==========================================================================
+
+const SIMPEL_ADMIN_API = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+  ? (window.location.origin + '/api')
+  : 'http://simpelkota.page.gd/api';
+
+function getAdminHeaders() {
+  const token = localStorage.getItem('token') || localStorage.getItem('simpel_admin_token') || localStorage.getItem('simpel_token');
+  return {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
+    'X-Admin-Auth': 'true',
+    ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+  };
+}
+
+async function adminApiGetReports(params = {}) {
+  try {
+    const qs = new URLSearchParams();
+    if (params.category && params.category !== 'ALL') qs.set('category', params.category);
+    if (params.status && params.status !== 'ALL') qs.set('status', params.status);
+    const url = `${SIMPEL_ADMIN_API}/reports${qs.toString() ? '?' + qs.toString() : ''}`;
+    const res = await fetch(url, { headers: getAdminHeaders() });
+    if (!res.ok) throw new Error('Fetch failed');
+    const data = await res.json();
+    return data.data || [];
+  } catch (e) {
+    console.warn('[AdminAPI] adminApiGetReports error:', e);
+    return null;
+  }
+}
+
+async function adminApiUpdateStatus(ticketId, status, officerNote) {
+  try {
+    const res = await fetch(`${SIMPEL_ADMIN_API}/reports/${ticketId}/status`, {
+      method: 'PUT',
+      headers: getAdminHeaders(),
+      body: JSON.stringify({ status, officer_note: officerNote }),
+    });
+    const data = await res.json();
+    return data;
+  } catch (e) {
+    console.warn('[AdminAPI] adminApiUpdateStatus error:', e);
+    return { success: false, message: 'Gagal terhubung ke server.' };
+  }
+}
+
 class AdminState {
   constructor() {
     this.storageKey = "sipelik_lapor_data";
@@ -176,26 +320,12 @@ class AdminState {
   }
 
   filterExpiredCompleted(reportsList) {
-    const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
-    const now = Date.now();
-    return (reportsList || []).filter(item => {
-      if (item.status === "Selesai") {
-        const finishTime = item.completedAt ? new Date(item.completedAt).getTime() : new Date(item.date).getTime();
-        if (now - finishTime >= TWENTY_FOUR_HOURS_MS) {
-          return false;
-        }
-      }
-      return true;
-    });
+    // Retensi permanen: seluruh laporan termasuk 'Selesai' tetap dipertahankan dalam histori
+    return reportsList || [];
   }
 
   purgeExpiredReports() {
-    const prevCount = this.reports.length;
-    this.reports = this.filterExpiredCompleted(this.reports);
-    if (this.reports.length !== prevCount) {
-      this.saveReports();
-      console.log(`[SIMPEL Admin] Retensi Otomatis: ${prevCount - this.reports.length} aduan selesai (>24 jam) dibersihkan.`);
-    }
+    // Tidak menghapus riwayat aduan selesai (No Hard Deletes / Permanent Retention)
   }
 
   migrateReports(reports) {
@@ -233,8 +363,16 @@ class AdminState {
     let reports = [];
     try {
       const data = localStorage.getItem(this.storageKey);
-      if (data) reports = JSON.parse(data);
-      else reports = [...SEED_DATA];
+      if (data) {
+        const parsed = JSON.parse(data);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          reports = parsed;
+        } else {
+          reports = [...SEED_DATA];
+        }
+      } else {
+        reports = [...SEED_DATA];
+      }
     } catch (e) {
       console.warn("Storage read error:", e);
       reports = [...SEED_DATA];
@@ -268,6 +406,19 @@ class AdminState {
     }
     return false;
   }
+
+  async syncFromServer() {
+    const serverReports = await adminApiGetReports();
+    if (serverReports !== null) {
+      this.reports = serverReports;
+      try {
+        localStorage.setItem(this.storageKey, JSON.stringify(this.reports));
+      } catch (e) {
+        console.warn("Storage sync write error:", e);
+      }
+    }
+    return this.reports;
+  }
 }
 
 const adminState = new AdminState();
@@ -275,18 +426,24 @@ const adminState = new AdminState();
 // ==========================================================================
 // INISIALISASI HALAMAN PORTAL ADMIN
 // ==========================================================================
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   initAdminNavigation();
-  initAdminTable();
-  initAdminStatistics();
   initAdminModals();
   initAdminLogout();
 
-  // Jalankan retensi otomatis setiap 60 detik
-  setInterval(() => {
+  // Sync data dari database server terlebih dahulu
+  await adminState.syncFromServer();
+
+  initAdminTable();
+  initAdminStatistics();
+
+  // Jalankan retensi dan auto-sync server berkala
+  setInterval(async () => {
     adminState.purgeExpiredReports();
+    await adminState.syncFromServer();
     renderAdminTable();
     updateKpiCards();
+    renderAdminStatistics();
   }, 60000);
 });
 
@@ -368,11 +525,12 @@ function initAdminTable() {
   });
 
   // Tombol Segarkan Data
-  document.getElementById("btnRefreshAdmin")?.addEventListener("click", () => {
-    adminState.reports = adminState.loadReports();
+  document.getElementById("btnRefreshAdmin")?.addEventListener("click", async () => {
+    await adminState.syncFromServer();
     renderAdminTable();
     updateKpiCards();
-    showToast("Data aduan berhasil disegarkan.");
+    renderAdminStatistics();
+    showToast("Data aduan berhasil disegarkan dari server.");
   });
 
   // Tombol Unduh Rekap PDF
@@ -384,9 +542,9 @@ function initAdminTable() {
 
 function updateKpiCards() {
   const total = adminState.reports.length;
-  const pending = adminState.reports.filter(r => r.status === "Menunggu Verifikasi").length;
-  const process = adminState.reports.filter(r => r.status === "Diproses").length;
-  const done = adminState.reports.filter(r => r.status === "Selesai").length;
+  const pending = adminState.reports.filter(r => r.status === "pending" || r.status === "Menunggu Verifikasi").length;
+  const process = adminState.reports.filter(r => r.status === "proses" || r.status === "Diproses").length;
+  const done = adminState.reports.filter(r => r.status === "selesai" || r.status === "Selesai").length;
 
   const totalEl = document.getElementById("petugasKpiTotal");
   const pendingEl = document.getElementById("petugasKpiPending");
@@ -401,23 +559,63 @@ function updateKpiCards() {
   if (sidePendingEl) sidePendingEl.textContent = pending;
 }
 
+function getAdminReportUrgency(item) {
+  if (item && item.urgency && item.urgency.label) {
+    return item.urgency;
+  }
+  const cat = (item.category || '').toLowerCase();
+  const text = `${item.title || ''} ${item.description || ''}`.toLowerCase();
+  const upvotes = item.upvote_count || item.upvotes || 0;
+
+  let score = 2;
+  if (cat.includes('b3') || cat.includes('berbahaya') || cat.includes('bencana')) score = 6;
+  else if (cat.includes('udara') || cat.includes('air')) score = 5;
+  else if (cat.includes('drainase') || cat.includes('sungai')) score = 4;
+  else if (cat.includes('sampah')) score = 3;
+
+  if (/darurat|korban|kebakaran|meledak|racun|limbah b3|longsor|banjir bandang/.test(text)) score += 3;
+  else if (/banjir|bau busuk|sesak|tersumbat total|pencemaran|asap pekat/.test(text)) score += 2;
+  else if (/bau|asap|mampet|rusak|kotor|meluap/.test(text)) score += 1;
+
+  score += Math.min(Math.floor(upvotes / 5), 2);
+  score = Math.max(1, Math.min(10, score));
+
+  if (score >= 8) return { score, level: 'critical', label: 'DARURAT', color: '#991b1b', bg: '#fee2e2', border: '#fca5a5' };
+  if (score >= 6) return { score, level: 'high', label: 'TINGGI', color: '#c2410c', bg: '#ffedd5', border: '#fdba74' };
+  if (score >= 4) return { score, level: 'medium', label: 'SEDANG', color: '#b45309', bg: '#fef3c7', border: '#fde68a' };
+  return { score, level: 'low', label: 'RENDAH', color: '#15803d', bg: '#dcfce7', border: '#86efac' };
+}
+
 function renderAdminTable() {
   const tbody = document.getElementById("adminReportsTableBody");
   if (!tbody) return;
 
   const filtered = adminState.reports.filter(r => {
-    const matchFilter = adminState.activeFilter === "ALL" || r.status === adminState.activeFilter;
+    let matchFilter = adminState.activeFilter === "ALL";
+    if (!matchFilter) {
+      const active = (adminState.activeFilter || "").toLowerCase();
+      const st = (r.status || "").toLowerCase();
+      if (active === "pending" || active === "menunggu verifikasi") {
+        matchFilter = st === "pending" || st === "menunggu verifikasi";
+      } else if (active === "proses" || active === "diproses" || active === "sedang diproses") {
+        matchFilter = st === "proses" || st === "diproses" || st === "sedang diproses";
+      } else if (active === "selesai") {
+        matchFilter = st === "selesai";
+      } else {
+        matchFilter = st === active;
+      }
+    }
     const matchSearch = r.id.toLowerCase().includes(adminState.searchQuery) ||
-                        r.title.toLowerCase().includes(adminState.searchQuery) ||
-                        (r.district || "").toLowerCase().includes(adminState.searchQuery) ||
-                        (r.category || "").toLowerCase().includes(adminState.searchQuery);
+      r.title.toLowerCase().includes(adminState.searchQuery) ||
+      (r.district || "").toLowerCase().includes(adminState.searchQuery) ||
+      (r.category || "").toLowerCase().includes(adminState.searchQuery);
     return matchFilter && matchSearch;
   });
 
   if (filtered.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="7" style="text-align:center; padding:2rem; color:var(--text-muted);">
+        <td colspan="8" style="text-align:center; padding:2rem; color:var(--text-muted);">
           Tidak ditemukan laporan aduan yang sesuai dengan kriteria filter saat ini.
         </td>
       </tr>
@@ -425,13 +623,25 @@ function renderAdminTable() {
     return;
   }
 
-  tbody.innerHTML = filtered.map(item => `
+  tbody.innerHTML = filtered.map(item => {
+    const urgency = getAdminReportUrgency(item);
+    const upvotes = item.upvote_count || item.upvotes || 0;
+
+    return `
     <tr>
       <td><strong>${escapeHtml(item.id)}</strong></td>
       <td>${item.date}</td>
       <td>
         <strong>${escapeHtml(item.category)}</strong><br>
         <small style="color:var(--text-muted);">${escapeHtml(item.district || "-")}</small>
+      </td>
+      <td style="text-align:center;">
+        <span class="urgency-pill urgency-pill-${urgency.level}" style="font-size:10px; padding:3px 7px; white-space:nowrap;">
+          ⚡ ${escapeHtml(urgency.label)} (${urgency.score}/10)
+        </span>
+        <div style="font-size:10px; color:var(--text-muted); margin-top:3px;">
+          👍 ${upvotes} Dukungan
+        </div>
       </td>
       <td><strong>${escapeHtml(item.title)}</strong></td>
       <td><img src="${item.photoUrl}" alt="Bukti" class="table-photo-thumb" style="width:48px;height:36px;object-fit:cover;border-radius:4px;border:1px solid #cbd5e1;"></td>
@@ -442,21 +652,32 @@ function renderAdminTable() {
         </button>
       </td>
     </tr>
-  `).join("");
+    `;
+  }).join("");
 }
 
 // 3. Modal Tindak Lanjut Petugas
-window.openActionModal = function(id) {
+window.openActionModal = function (id) {
   const report = adminState.reports.find(r => r.id === id);
   if (!report) return;
 
   const modal = document.getElementById("modalActionPetugas");
   const body = document.getElementById("modalActionBody");
+  const urgency = getAdminReportUrgency(report);
+  const upvotes = report.upvote_count || report.upvotes || 0;
 
   body.innerHTML = `
     <div style="display:flex; flex-direction:column; gap:1rem;">
       <div style="background:var(--surface-subtle); padding:1rem; border-radius:var(--radius-sm); border:1px solid var(--border-medium);">
-        <span style="font-size:11px; font-weight:800; color:#c1121f;">${escapeHtml(report.id)}</span>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:0.4rem;">
+          <span style="font-size:11px; font-weight:800; color:#c1121f;">${escapeHtml(report.id)}</span>
+          <div style="display:flex; align-items:center; gap:0.4rem;">
+            <span class="urgency-pill urgency-pill-${urgency.level}" style="font-size:10px; padding:2px 7px;">
+              ⚡ ${escapeHtml(urgency.label)} (${urgency.score}/10)
+            </span>
+            <span style="font-size:11px; font-weight:700; color:#475569;">👍 ${upvotes} Dukungan Warga</span>
+          </div>
+        </div>
         <h4 style="font-size:14px; font-weight:800; margin:3px 0;">${escapeHtml(report.title)}</h4>
         <p style="font-size:12px; color:var(--text-body);">${escapeHtml(report.description)}</p>
         <p style="font-size:11px; color:var(--text-muted); margin-top:4px;">
@@ -467,9 +688,9 @@ window.openActionModal = function(id) {
       <div class="form-field">
         <label class="field-label">Perbarui Status Penanganan:</label>
         <select id="modalNewStatus" class="field-select">
-          <option value="Menunggu Verifikasi" ${report.status === "Menunggu Verifikasi" ? "selected" : ""}>Menunggu Verifikasi (Pending)</option>
-          <option value="Diproses" ${report.status === "Diproses" ? "selected" : ""}>Verifikasi &amp; Mulai Diproses</option>
-          <option value="Selesai" ${report.status === "Selesai" ? "selected" : ""}>Tandai Selesai Ditangani (Auto-Purge 24 Jam)</option>
+          <option value="Menunggu Verifikasi" ${report.status === "Menunggu Verifikasi" || report.status === "pending" ? "selected" : ""}>Menunggu Verifikasi (Pending)</option>
+          <option value="Diproses" ${report.status === "Diproses" || report.status === "proses" ? "selected" : ""}>Verifikasi &amp; Mulai Diproses</option>
+          <option value="Selesai" ${report.status === "Selesai" || report.status === "selesai" ? "selected" : ""}>Tandai Selesai Ditangani</option>
           <option value="Ditolak" ${report.status === "Ditolak" ? "selected" : ""}>Tolak Aduan</option>
         </select>
       </div>
@@ -489,22 +710,34 @@ window.openActionModal = function(id) {
   modal.classList.remove("hidden");
 };
 
-window.closeActionModal = function() {
+window.closeActionModal = function () {
   document.getElementById("modalActionPetugas")?.classList.add("hidden");
 };
 
-window.saveActionModal = function(id) {
+window.saveActionModal = async function (id) {
   const status = document.getElementById("modalNewStatus").value;
   const note = document.getElementById("modalOfficerNote").value.trim();
 
+  // Optimistic update di UI
   adminState.updateReport(id, status, note);
   window.closeActionModal();
-
   renderAdminTable();
   updateKpiCards();
   renderAdminMapMarkers();
 
-  showToast(`Status laporan ${id} berhasil diperbarui.`);
+  showToast(`Menyimpan perubahan laporan ${id} ke server...`);
+
+  // Kirim ke backend Laravel API
+  const res = await adminApiUpdateStatus(id, status, note);
+  if (res && res.success) {
+    showToast(`Status laporan ${id} berhasil tersimpan di database.`);
+    await adminState.syncFromServer();
+    renderAdminTable();
+    updateKpiCards();
+    renderAdminMapMarkers();
+  } else {
+    showToast(`Peringatan: Gagal sync ke server, tersimpan di cache lokal.`);
+  }
 };
 
 function initAdminModals() {
@@ -687,7 +920,7 @@ function renderAdminStatistics() {
       <div style="display:flex; align-items:center; gap:1.5rem;">
         <svg width="120" height="120" viewBox="0 0 36 36">
           <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e2e8f0" stroke-width="5"/>
-          <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#c1121f" stroke-width="5" stroke-dasharray="${(typeCounts.PENGADUAN/total)*100}, 100"/>
+          <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#c1121f" stroke-width="5" stroke-dasharray="${(typeCounts.PENGADUAN / total) * 100}, 100"/>
         </svg>
         <div style="font-size:12px; display:flex; flex-direction:column; gap:4px;">
           <div><strong style="color:#c1121f;">Pengaduan:</strong> ${typeCounts.PENGADUAN} laporan</div>
@@ -701,15 +934,15 @@ function renderAdminStatistics() {
   // Status Pie
   const chartStatPie = document.getElementById("chartStatusPie");
   if (chartStatPie) {
-    const pendingCount = adminState.reports.filter(r => r.status === "Menunggu Verifikasi").length;
-    const processCount = adminState.reports.filter(r => r.status === "Diproses").length;
-    const completed = adminState.reports.filter(r => r.status === "Selesai").length;
+    const pendingCount = adminState.reports.filter(r => r.status === "pending" || r.status === "Menunggu Verifikasi").length;
+    const processCount = adminState.reports.filter(r => r.status === "proses" || r.status === "Diproses").length;
+    const completed = adminState.reports.filter(r => r.status === "selesai" || r.status === "Selesai").length;
 
     chartStatPie.innerHTML = `
       <div style="display:flex; align-items:center; gap:1.5rem;">
         <svg width="120" height="120" viewBox="0 0 36 36">
           <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e2e8f0" stroke-width="5"/>
-          <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#059669" stroke-width="5" stroke-dasharray="${(completed/total)*100}, 100"/>
+          <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#059669" stroke-width="5" stroke-dasharray="${(completed / total) * 100}, 100"/>
         </svg>
         <div style="font-size:12px; display:flex; flex-direction:column; gap:4px;">
           <div><strong style="color:#f59e0b;">Menunggu:</strong> ${pendingCount} aduan</div>
@@ -844,7 +1077,7 @@ function exportReportsPDF() {
       7: { cellWidth: 28, fontStyle: 'bold', halign: 'center' },
       8: { cellWidth: 'auto' }
     },
-    didParseCell: function(data) {
+    didParseCell: function (data) {
       if (data.section === 'body' && data.column.index === 7) {
         const val = data.cell.raw;
         if (val === "Selesai") {
@@ -876,6 +1109,9 @@ function exportReportsPDF() {
 function initAdminLogout() {
   document.getElementById("btnAdminLogout")?.addEventListener("click", () => {
     localStorage.removeItem("sipelik_current_user");
+    localStorage.removeItem("token");
+    localStorage.removeItem("simpel_token");
+    localStorage.removeItem("simpel_admin_token");
     showToast("Anda telah keluar dari Portal Petugas.");
     setTimeout(() => {
       window.location.href = "/";

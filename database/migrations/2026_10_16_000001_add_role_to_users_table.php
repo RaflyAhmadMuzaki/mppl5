@@ -17,6 +17,10 @@ return new class extends Migration
             if (! Schema::hasColumn('users', 'role')) {
                 $table->string('role')->default('masyarakat')->after('email');
             }
+            // Tambah kolom nama (alias dari name) jika belum ada
+            if (! Schema::hasColumn('users', 'nama')) {
+                $table->string('nama')->nullable()->after('id');
+            }
             // Buat password nullable hanya jika kolom ada dan belum nullable
             $table->string('password')->nullable()->change();
         });
@@ -34,5 +38,4 @@ return new class extends Migration
             $table->string('password')->nullable(false)->change();
         });
     }
-
 };

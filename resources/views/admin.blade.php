@@ -17,6 +17,9 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
+  <!-- Application Favicon -->
+  <link rel="icon" type="image/png" href="/icon.png">
+
   <!-- Main Style -->
   <link rel="stylesheet" href="styles.css">
 
@@ -507,10 +510,8 @@
       </button>
 
       <div class="mobile-brand-group">
-        <div class="mobile-brand-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-          </svg>
+        <div class="mobile-brand-icon" style="background:transparent; box-shadow:none; overflow:hidden; display:flex; align-items:center; justify-content:center;">
+          <img src="/icon.png" alt="Logo SIMPEL" style="width:26px; height:26px; object-fit:contain; display:block;" onerror="this.onerror=null; this.parentElement.innerHTML='<svg width=\'18\' height=\'18\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2.5\'><path d=\'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\'/></svg>'">
         </div>
         <div>
           <div class="mobile-brand-title">SIMPEL</div>
@@ -534,10 +535,8 @@
     <aside class="admin-sidebar" id="adminSidebar">
       <div class="admin-sidebar-header">
         <a href="/admin" class="admin-brand-link">
-          <div class="admin-brand-logo">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            </svg>
+          <div class="admin-brand-logo" style="background:transparent; box-shadow:none; overflow:hidden; display:flex; align-items:center; justify-content:center;">
+            <img src="/icon.png" alt="Logo SIMPEL" style="width:30px; height:30px; object-fit:contain; display:block;" onerror="this.onerror=null; this.parentElement.innerHTML='<svg width=\'20\' height=\'20\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2.4\'><path d=\'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\'/></svg>'">
           </div>
           <div>
             <span class="admin-brand-title">SIMPEL</span>
@@ -628,9 +627,6 @@
             <p class="admin-sub">
               Periksa keabsahan bukti foto dan lokasi laporan warga, perbarui status pengerjaan, dan berikan catatan resmi petugas.
             </p>
-            <div class="auto-purge-hint">
-              <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block; vertical-align:-2px; margin-right:4px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><strong>Sistem Retensi Otomatis:</strong> Laporan berstatus <strong>Selesai</strong> otomatis dihapus dalam waktu 24 jam.</span>
-            </div>
           </div>
 
           <div class="admin-quick-actions">
@@ -708,9 +704,9 @@
           <div class="table-header-controls">
             <div class="tab-filter-pills">
               <button type="button" class="tab-pill active" data-status="ALL">Semua Aduan</button>
-              <button type="button" class="tab-pill" data-status="Menunggu Verifikasi">Perlu Verifikasi</button>
-              <button type="button" class="tab-pill" data-status="Diproses">Sedang Diproses</button>
-              <button type="button" class="tab-pill" data-status="Selesai">Selesai</button>
+              <button type="button" class="tab-pill" data-status="pending">Perlu Verifikasi</button>
+              <button type="button" class="tab-pill" data-status="proses">Sedang Diproses</button>
+              <button type="button" class="tab-pill" data-status="selesai">Selesai</button>
             </div>
             <input type="search" id="adminSearchInput" class="field-input input-sm"
               placeholder="Cari No. Tiket, Judul, atau Wilayah..." aria-label="Cari aduan pada meja petugas">
@@ -723,6 +719,7 @@
                   <th>No. Tiket</th>
                   <th>Waktu</th>
                   <th>Kategori &amp; Lokasi</th>
+                  <th style="text-align:center;">Tingkat Urgensi</th>
                   <th>Judul Aduan</th>
                   <th>Lampiran</th>
                   <th>Status</th>

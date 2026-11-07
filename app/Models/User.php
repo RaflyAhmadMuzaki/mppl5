@@ -4,13 +4,15 @@ namespace App\Models;
 
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
 
     /**
      * Kolom yang bisa diisi secara mass assignment.
@@ -25,17 +27,27 @@ class User extends Authenticatable
     ];
 
     /**
-     * Accessor agar $user->name merujuk ke kolom nama.
+     * Accessor agar name dan nama selalu konsisten.
      */
     public function getNameAttribute(): ?string
     {
-        return $this->nama;
+        return $this->attributes['name'] ?? $this->attributes['nama'] ?? null;
+    }
+
+    public function getNamaAttribute(): ?string
+    {
+        return $this->attributes['nama'] ?? $this->attributes['name'] ?? null;
     }
 
     /**
-     * Mutator agar $user->name = '...' mengisi kolom nama.
+     * Mutator agar pengisian 'name' atau 'nama' selalu diarahkan ke kolom 'nama'.
      */
     public function setNameAttribute(?string $value): void
+    {
+        $this->attributes['nama'] = $value;
+    }
+
+    public function setNamaAttribute(?string $value): void
     {
         $this->attributes['nama'] = $value;
     }
@@ -59,7 +71,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'password'          => 'hashed',
+            'password' => 'hashed',
         ];
     }
 
@@ -77,5 +89,13 @@ class User extends Authenticatable
     public function isMasyarakat(): bool
     {
         return $this->role === 'masyarakat';
+    }
+
+    /**
+     * Relasi ke laporan / aduan yang dibuat user.
+     */
+    public function reports(): HasMany
+    {
+        return $this->hasMany(Report::class, 'user_id');
     }
 }
