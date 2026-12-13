@@ -24,13 +24,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::put('/reports/{ticketId}/status', [ReportController::class, 'updateStatus']);
+    Route::post('/reports/{ticketId}/upvote', [ReportController::class, 'upvote']);
 });
 
 // ── 2. Pengaduan & Laporan (Reports) ─────────────────────────────────────
 Route::get('/reports', [ReportController::class, 'index']);
 Route::get('/reports/{ticketId}', [ReportController::class, 'show']);
 Route::post('/reports', [ReportController::class, 'store']);
-Route::post('/reports/{ticketId}/upvote', [ReportController::class, 'upvote']);
 
 // ── 4. Statistik Laporan ─────────────────────────────────────────────────
 Route::get('/stats', function () {

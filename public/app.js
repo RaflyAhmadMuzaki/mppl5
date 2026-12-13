@@ -287,32 +287,36 @@ async function apiUpvoteReport(ticketId) {
       method: 'POST',
       headers: getSimpelHeaders(),
     });
-    const data = await res.json();
-    return data;
+    const data = await res.json().catch(() => ({}));
+    return { ...data, status: res.status };
   } catch (e) {
     console.warn('[SimpelAPI] apiUpvoteReport error:', e);
-    return { success: false, message: 'Gagal terhubung ke server.' };
+    return { success: false, status: 0, message: 'Gagal terhubung ke server.' };
   }
 }
 
-function getUpvotedReports() {
+function isCitizenLoggedIn() {
+  const token = localStorage.getItem('token') || localStorage.getItem('simpel_token');
+  return Boolean(token && state.currentUser && state.currentUser.role !== 'admin' && state.currentUser.role !== 'officer');
+}
+
+function normalizeStatus(s) {
+  const val = String(s || '').trim().toLowerCase();
+  if (val === 'pending' || val.includes('verifikasi') || val.includes('menunggu')) return 'pending';
+  if (val === 'proses' || val.includes('proses')) return 'proses';
+  if (val === 'selesai' || val === 'completed' || val.includes('selesai')) return 'selesai';
+  return val;
+}
+
+function normalizeCategory(c) {
+  return String(c || '').trim().toLowerCase();
+}
+
+function safeRun(fn) {
   try {
-    const raw = localStorage.getItem('simpel_upvoted_reports');
-    return raw ? JSON.parse(raw) : [];
-  } catch (e) {
-    return [];
-  }
-}
-
-function isReportUpvoted(id) {
-  return getUpvotedReports().includes(id);
-}
-
-function markReportAsUpvoted(id) {
-  const upvoted = getUpvotedReports();
-  if (!upvoted.includes(id)) {
-    upvoted.push(id);
-    localStorage.setItem('simpel_upvoted_reports', JSON.stringify(upvoted));
+    if (typeof fn === 'function') fn();
+  } catch (err) {
+    console.error('[SIMPEL] Runtime error:', err);
   }
 }
 
@@ -349,44 +353,47 @@ window.handleUpvoteClick = async function (e, ticketId) {
     e.preventDefault();
   }
 
+  if (!isCitizenLoggedIn()) {
+    showToast('Silakan masuk terlebih dahulu untuk mendukung aduan.');
+    return;
+  }
+
   const report = (state.reports || []).find(r => r.id === ticketId);
-  if (isReportUpvoted(ticketId)) {
+  if (report && report.has_upvoted) {
     showToast('Anda telah memberikan dukungan (upvote) untuk laporan ini sebelumnya.');
     return;
   }
 
-  // Tandai sudah upvote di localStorage
-  markReportAsUpvoted(ticketId);
-
-  // Optimistic UI increment
-  const currentCount = (report ? (report.upvote_count || report.upvotes || 0) : 0) + 1;
-  if (report) {
-    report.upvote_count = currentCount;
-    report.upvotes = currentCount;
-    report.urgency = getReportUrgency(report);
+  const res = await apiUpvoteReport(ticketId);
+  if (res && res.status === 401) {
+    showToast('Sesi berakhir, silakan masuk kembali.');
+    return;
   }
 
-  // Update DOM langsung tanpa reload
-  document.querySelectorAll(`.upvote-count-${ticketId}`).forEach(el => {
-    el.textContent = currentCount;
-  });
-  document.querySelectorAll(`.btn-upvote-${ticketId}`).forEach(btn => {
-    btn.classList.add('upvoted');
-    const label = btn.querySelector('.upvote-text');
-    if (label) label.textContent = 'Didukung';
-  });
-
-  showToast('Terima kasih! Dukungan Anda terhadap penanganan aduan ini telah dicatat.');
-
-  // Kirim ke server
-  const res = await apiUpvoteReport(ticketId);
   if (res && res.success) {
-    if (report && res.urgency) {
-      report.urgency = res.urgency;
+    const serverCount = typeof res.upvote_count === 'number' ? res.upvote_count : (report ? (report.upvote_count || 0) : 0);
+    if (report) {
+      report.upvote_count = serverCount;
+      report.upvotes = serverCount;
+      report.has_upvoted = true;
+      if (res.urgency) {
+        report.urgency = res.urgency;
+      }
+      state.saveReports();
     }
+
+    showToast('Terima kasih! Dukungan Anda terhadap penanganan aduan ini telah dicatat.');
     renderPublicFeed();
     renderPublicReportsTable();
+
+    const detailModal = document.getElementById('modalReportDetail');
+    if (detailModal && !detailModal.classList.contains('hidden') && detailModal.dataset.reportId === ticketId) {
+      window.openReportDetailModal(ticketId);
+    }
+    return;
   }
+
+  showToast((res && res.message) || 'Gagal memproses dukungan laporan.');
 };
 
 /**
@@ -845,7 +852,7 @@ class LaporState {
   async syncReportsFromServer(params = {}) {
     try {
       const serverReports = await apiGetReports(params);
-      if (Array.isArray(serverReports) && serverReports.length > 0) {
+      if (serverReports !== null) {
         this.reports = serverReports;
         try { localStorage.setItem(this.storageKey, JSON.stringify(this.reports)); } catch (e) {}
         return this.reports;
@@ -853,14 +860,9 @@ class LaporState {
     } catch (e) {
       console.warn("syncReportsFromServer notice:", e);
     }
-    // Jika data server masih kosong, sinkronkan dengan data lokal yang sama dengan Meja Kerja Petugas
+    // Jika koneksi server gagal, baca cache lokal
     const localReports = this.loadReports();
-    if (Array.isArray(localReports) && localReports.length > 0) {
-      this.reports = localReports;
-    } else {
-      this.reports = [...SEED_DATA];
-      try { localStorage.setItem(this.storageKey, JSON.stringify(this.reports)); } catch (e) {}
-    }
+    this.reports = Array.isArray(localReports) && localReports.length > 0 ? localReports : [];
     return this.reports;
   }
 
@@ -893,95 +895,28 @@ class LaporState {
 
 const state = new LaporState();
 
-let deferredPwaPrompt = null;
-
-function initPwaInstaller() {
-  const banner = document.getElementById("pwaInstallBanner");
-  const btnInstall = document.getElementById("btnPwaInstall");
-  const iosHint = document.getElementById("pwaIosHint");
-
-  // Deteksi jika sudah terinstall (standalone)
-  const isStandalone = window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
-  if (isStandalone && banner) {
-    banner.classList.add("hidden");
-    return;
-  }
-
-  // Deteksi iOS Safari
-  const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
-  if (isIos && !isStandalone && iosHint) {
-    iosHint.classList.remove("hidden");
-  }
-
-  window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    deferredPwaPrompt = e;
-  });
-
-  btnInstall?.addEventListener("click", async () => {
-    if (deferredPwaPrompt) {
-      deferredPwaPrompt.prompt();
-      const choice = await deferredPwaPrompt.userChoice;
-      if (choice && choice.outcome === "accepted") {
-        showToast("Aplikasi SIMPEL berhasil diunduh dan dipasang!");
-        banner?.classList.add("hidden");
-      }
-      deferredPwaPrompt = null;
-    } else if (isIos) {
-      iosHint?.classList.remove("hidden");
-      showToast("Tekan tombol Share di Safari lalu pilih 'Add to Home Screen'");
-    } else {
-      showToast("Gunakan opsi 'Install App' di menu browser Anda untuk memasang SIMPEL.");
-    }
-  });
-
-  window.addEventListener("appinstalled", () => {
-    banner?.classList.add("hidden");
-    deferredPwaPrompt = null;
-  });
-
-  // Registrasi Service Worker PWA
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("/sw.js").catch((err) => {
-      console.warn("[PWA] Service Worker registration note:", err);
-    });
-  }
-}
-
 document.addEventListener("DOMContentLoaded", async () => {
-  initTabsNavigation();
-  initClassificationTabs();
-  initFormAndUpload();
-  initMiniMapPicker();
-  initTicketSearch();
-  initAdminDesk();
-  initModals();
-  initPwaInstaller();
+  safeRun(initTabsNavigation);
+  safeRun(initClassificationTabs);
+  safeRun(initFormAndUpload);
+  safeRun(initMiniMapPicker);
+  safeRun(initAdminDesk);
+  safeRun(initModals);
+  safeRun(initPublicTableControls);
 
-  // Pastikan SEED_DATA selalu tersedia sebagai baseline sebelum render
-  if (!state.reports || state.reports.length === 0) {
-    state.reports = [...SEED_DATA];
-  }
-
-  // Sync laporan dari server, lalu render
+  // Sync laporan langsung dari database server
   await state.syncReportsFromServer();
 
-  // Double-check setelah sync — jangan biarkan kosong
-  if (!state.reports || state.reports.length === 0) {
-    state.reports = [...SEED_DATA];
-  }
-
-  updateCounterDisplay();
-  renderPublicFeed();
-  renderPublicReportsTable();
-  renderStatistics();
-  initPublicTableControls();
+  safeRun(updateCounterDisplay);
+  safeRun(renderPublicFeed);
+  safeRun(renderPublicReportsTable);
+  safeRun(renderStatistics);
 
   // Update counter dari server stats
   const stats = await apiGetStats();
   if (stats && stats.total !== undefined) {
     state.baseCounter = Math.max(state.baseCounter, stats.total + 2712000);
-    updateCounterDisplay();
+    safeRun(updateCounterDisplay);
   }
 });
 
@@ -1026,6 +961,17 @@ function initTabsNavigation() {
       const targetTab = btn.getAttribute("data-tab");
       switchTab(targetTab);
       closeDrawer();
+    });
+  });
+
+  // App bottom navigation bar (PWA / Mobile)
+  const bottomNavItems = document.querySelectorAll(".bottom-nav-item[data-tab]");
+  bottomNavItems.forEach(item => {
+    item.addEventListener("click", () => {
+      const targetTab = item.getAttribute("data-tab");
+      if (targetTab) {
+        window.switchTab(targetTab);
+      }
     });
   });
 
@@ -1128,6 +1074,13 @@ function initAuthSystem() {
     updateAuthUI();
     closeLoginModal();
     showToast("Selamat datang, " + apiUser.name + "! Login berhasil.");
+    await state.syncReportsFromServer();
+    renderPublicFeed();
+    renderPublicReportsTable();
+    const detailModal = document.getElementById("modalReportDetail");
+    if (detailModal && !detailModal.classList.contains("hidden") && detailModal.dataset.reportId) {
+      window.openReportDetailModal(detailModal.dataset.reportId);
+    }
   });
 
   // ── MASYARAKAT — Kirim Ulang OTP ─────────────────────────────────────────
@@ -1201,7 +1154,14 @@ function initAuthSystem() {
     document.getElementById("citizenDrawerBackdrop")?.classList.remove("active");
     document.body.style.overflow = "";
     state.setCurrentUser(null);
+    (state.reports || []).forEach(r => { r.has_upvoted = false; });
     updateAuthUI();
+    renderPublicFeed();
+    renderPublicReportsTable();
+    const detailModal = document.getElementById("modalReportDetail");
+    if (detailModal && !detailModal.classList.contains("hidden") && detailModal.dataset.reportId) {
+      window.openReportDetailModal(detailModal.dataset.reportId);
+    }
     switchTab("tabBeranda");
     showToast("Anda telah keluar dari akun.");
   };
@@ -1314,11 +1274,13 @@ function updateAuthUI() {
     drawerPetugasTitle?.classList.add("hidden");
   }
 
-  // Kontrol visibilitas PWA Install Banner: hanya tampil untuk Guest dan Warga (sembunyi untuk Petugas/Admin)
+  // Kontrol visibilitas PWA Install Banner: hanya tampil untuk Guest dan Warga (sembunyi untuk Petugas/Admin atau jika sudah dalam mode standalone PWA)
   const pwaBanner = document.getElementById("pwaInstallBanner");
   if (pwaBanner) {
+    const isStandalone = window.navigator.standalone ||
+                         (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
     const isOfficer = state.currentUser && (state.currentUser.role === "officer" || state.currentUser.role === "admin");
-    if (isOfficer) {
+    if (isStandalone || isOfficer) {
       pwaBanner.classList.add("hidden");
     } else {
       pwaBanner.classList.remove("hidden");
@@ -1340,6 +1302,9 @@ window.switchTab = function (tabId) {
   document.querySelectorAll(".citizen-side-btn[data-tab]").forEach(b => {
     b.classList.toggle("active", b.getAttribute("data-tab") === tabId);
   });
+  document.querySelectorAll(".bottom-nav-item[data-tab]").forEach(b => {
+    b.classList.toggle("active", b.getAttribute("data-tab") === tabId);
+  });
 
   const targetPage = document.getElementById(tabId);
   if (targetPage) targetPage.classList.remove("hidden");
@@ -1350,6 +1315,10 @@ window.switchTab = function (tabId) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 
   if (tabId === "tabLaporanTerkini" || tabId === "tabBeranda") {
+    state.syncReportsFromServer().then(() => {
+      renderPublicFeed();
+      renderPublicReportsTable();
+    });
     renderPublicFeed();
     renderPublicReportsTable();
   }
@@ -1465,17 +1434,6 @@ function initFormAndUpload() {
   anonCheck?.addEventListener("change", syncIdentityPreview);
   syncIdentityPreview();
 
-  const handleLocationInputChange = () => {
-    const query = `${wilayahInput?.value || ""} ${alamatInput?.value || ""}`.trim();
-    if (query.length >= 3) {
-      resolveCityLocation(query);
-    }
-  };
-
-  wilayahInput?.addEventListener("input", handleLocationInputChange);
-  wilayahInput?.addEventListener("change", handleLocationInputChange);
-  alamatInput?.addEventListener("change", handleLocationInputChange);
-
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     alertBox.classList.add("hidden");
@@ -1502,9 +1460,6 @@ function initFormAndUpload() {
       alertBox.classList.remove("hidden");
       return;
     }
-
-    // Pastikan koordinat sesuai dengan kota/wilayah yang dipilih
-    resolveCityLocation(`${wilayah} ${alamat}`);
 
     if (!state.activePhotoBase64) {
       state.activePhotoBase64 = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='260' viewBox='0 0 400 260'><rect width='400' height='260' fill='%239b0d18'/><text x='200' y='120' font-family='sans-serif' font-size='16' font-weight='bold' fill='%23ffffff' text-anchor='middle'>Bukti Aduan: ${escapeHtml(kategori)}</text><text x='200' y='150' font-family='sans-serif' font-size='12' fill='%23fecdd3' text-anchor='middle'>${escapeHtml(alamat)}</text></svg>`;
@@ -1657,185 +1612,147 @@ function resolveCityLocation(query) {
   return true;
 }
 
-// 5. Mini Leaflet Map Picker
+// 5. Mini Leaflet Map Picker (Zero-Typing: High-Accuracy GPS & Reverse Geocoding)
 function initMiniMapPicker() {
-  const btnToggle = document.getElementById("btnToggleMiniMap");
-  const box = document.getElementById("miniMapPickerBox");
-  const searchInput = document.getElementById("miniMapSearchInput");
-  const btnSearch = document.getElementById("btnSearchMiniMap");
+  const mapContainer = document.getElementById("formMiniMap");
   const btnGps = document.getElementById("btnGpsMiniMap");
 
-  if (!btnToggle || !box) return;
+  if (!mapContainer || typeof L === "undefined") return;
 
-  btnToggle.addEventListener("click", () => {
-    box.classList.toggle("hidden");
-    if (!box.classList.contains("hidden")) {
-      if (!state.miniMap && typeof L !== "undefined") {
-        state.miniMap = L.map("formMiniMap").setView([state.activeCoords.lat, state.activeCoords.lng], 13);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 18,
-          attribution: "&copy; OpenStreetMap"
-        }).addTo(state.miniMap);
+  // Inisialisasi Peta Leaflet langsung (selalu tampil)
+  if (!state.miniMap) {
+    state.miniMap = L.map("formMiniMap", { zoomControl: true }).setView(
+      [state.activeCoords.lat, state.activeCoords.lng],
+      14
+    );
 
-        state.miniMapMarker = L.marker([state.activeCoords.lat, state.activeCoords.lng], { draggable: true }).addTo(state.miniMap);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap"
+    }).addTo(state.miniMap);
 
-        state.miniMapMarker.on("dragend", (ev) => {
-          const pos = ev.target.getLatLng();
-          updateFormCoords(pos.lat, pos.lng);
-        });
+    state.miniMapMarker = L.marker([state.activeCoords.lat, state.activeCoords.lng], {
+      draggable: true,
+      autoPan: true
+    }).addTo(state.miniMap);
 
-        state.miniMap.on("click", (ev) => {
-          state.miniMapMarker.setLatLng(ev.latlng);
-          updateFormCoords(ev.latlng.lat, ev.latlng.lng);
-        });
-      } else if (state.miniMap) {
-        state.miniMap.setView([state.activeCoords.lat, state.activeCoords.lng], 13);
-        state.miniMapMarker?.setLatLng([state.activeCoords.lat, state.activeCoords.lng]);
-      }
-      setTimeout(() => state.miniMap?.invalidateSize(), 200);
-    }
-  });
+    // Event ketika pin digeser warga
+    state.miniMapMarker.on("dragend", (ev) => {
+      const pos = ev.target.getLatLng();
+      updateFormCoords(pos.lat, pos.lng);
+    });
 
-  const doMiniSearch = () => {
-    const val = searchInput?.value.trim();
-    if (!val) return;
+    // Event ketika area peta diklik
+    state.miniMap.on("click", (ev) => {
+      state.miniMapMarker.setLatLng(ev.latlng);
+      updateFormCoords(ev.latlng.lat, ev.latlng.lng);
+    });
 
-    // Pastikan box peta terbuka jika masih tersembunyi
-    box.classList.remove("hidden");
-    if (!state.miniMap && typeof L !== "undefined") {
-      state.miniMap = L.map("formMiniMap").setView([state.activeCoords.lat, state.activeCoords.lng], 13);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 18,
-        attribution: "&copy; OpenStreetMap"
-      }).addTo(state.miniMap);
-      state.miniMapMarker = L.marker([state.activeCoords.lat, state.activeCoords.lng], { draggable: true }).addTo(state.miniMap);
-      state.miniMapMarker.on("dragend", (ev) => {
-        const pos = ev.target.getLatLng();
-        updateFormCoords(pos.lat, pos.lng);
-      });
-      state.miniMap.on("click", (ev) => {
-        state.miniMapMarker.setLatLng(ev.latlng);
-        updateFormCoords(ev.latlng.lat, ev.latlng.lng);
-      });
-    }
+    // Jalankan reverse geocoding untuk titik awal
+    updateFormCoords(state.activeCoords.lat, state.activeCoords.lng);
+    setTimeout(() => state.miniMap?.invalidateSize(), 300);
+  }
 
-    if (resolveCityLocation(val)) {
-      showToast(`Peta diarahkan ke wilayah ${val}`);
+  // Tombol GPS Saya (High-Accuracy Hardware GPS)
+  btnGps?.addEventListener("click", () => {
+    showToast("Mengunci titik GPS presisi tinggi...");
+    const btnSpan = btnGps.querySelector("span");
+    if (btnSpan) btnSpan.textContent = "Mengunci GPS...";
+    btnGps.disabled = true;
+
+    if (!navigator.geolocation) {
+      btnGps.disabled = false;
+      if (btnSpan) btnSpan.textContent = "GPS Saya";
+      showToast("Browser tidak mendukung fitur GPS Geolocation.");
       return;
     }
 
-    showToast(`Mencari lokasi "${val}"...`);
-    fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=id&limit=1&q=${encodeURIComponent(val)}`)
-      .then(res => res.json())
-      .then(data => {
-        if (data && data.length > 0) {
-          const lat = Number(parseFloat(data[0].lat).toFixed(5));
-          const lon = Number(parseFloat(data[0].lon).toFixed(5));
-          updateFormCoords(lat, lon);
-          if (state.miniMap) {
-            state.miniMap.invalidateSize();
-            state.miniMap.flyTo([lat, lon], 15, { animate: true, duration: 1.0 });
-            if (!state.miniMapMarker) {
-              state.miniMapMarker = L.marker([lat, lon], { draggable: true }).addTo(state.miniMap);
-            } else {
-              state.miniMapMarker.setLatLng([lat, lon]);
-            }
-            state.miniMapMarker.bindPopup(`<strong>${escapeHtml(data[0].display_name.split(",")[0])}</strong><br>Titik lokasi terpilih`).openPopup();
-          }
-          const hint = document.getElementById("miniMapLocationHint");
-          if (hint) hint.textContent = `(Lokasi terdeteksi: ${data[0].display_name.split(",")[0]})`;
-          showToast(`Lokasi ditemukan: ${data[0].display_name.split(",")[0]}`);
-        } else {
-          showToast("Lokasi tidak ditemukan. Coba nama kota/daerah lain.");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        btnGps.disabled = false;
+        if (btnSpan) btnSpan.textContent = "GPS Saya";
+
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+
+        // Update koordinat & otomatis ambil alamat jalan
+        updateFormCoords(lat, lng);
+
+        if (state.miniMap) {
+          state.miniMap.invalidateSize();
+          state.miniMap.flyTo([lat, lng], 17, { animate: true, duration: 1.2 });
+          state.miniMapMarker?.setLatLng([lat, lng]);
         }
-      })
-      .catch(() => showToast("Gagal mencari lokasi. Silakan geser pin pada peta."));
-  };
 
-  btnSearch?.addEventListener("click", doMiniSearch);
-  searchInput?.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      doMiniSearch();
-    }
-  });
+        showToast("Titik GPS berhasil dikunci!");
+      },
+      (err) => {
+        btnGps.disabled = false;
+        if (btnSpan) btnSpan.textContent = "GPS Saya";
 
-  // Debounced input search agar otomatis berpindah saat pengguna mengetik nama kota
-  let searchDebounceTimer = null;
-  searchInput?.addEventListener("input", () => {
-    clearTimeout(searchDebounceTimer);
-    const q = searchInput.value.trim().toLowerCase();
-    if (q.length >= 4) {
-      searchDebounceTimer = setTimeout(() => {
-        resolveCityLocation(q);
-      }, 400);
-    }
-  });
-
-  btnGps?.addEventListener("click", () => {
-    showToast("Mendeteksi koordinat GPS...");
-
-    const applyCoords = (lat, lng, locName) => {
-      updateFormCoords(lat, lng);
-      if (state.miniMap) {
-        state.miniMap.invalidateSize();
-        state.miniMap.flyTo([lat, lng], 15, { animate: true, duration: 1.2 });
-        state.miniMapMarker?.setLatLng([lat, lng]);
-        state.miniMapMarker?.bindPopup(`<strong>${escapeHtml(locName)}</strong><br>Lokasi GPS Anda`).openPopup();
+        let msg = "Gagal mengunci sinyal GPS.";
+        if (err.code === 1) {
+          msg = "Izin lokasi ditolak. Harap izinkan akses lokasi (GPS) pada browser/perangkat Anda.";
+        } else if (err.code === 2) {
+          msg = "Sinyal GPS tidak terdeteksi. Silakan geser pin manual pada peta.";
+        } else if (err.code === 3) {
+          msg = "Waktu pencarian GPS habis. Silakan klik ulang 'GPS Saya'.";
+        }
+        showToast(msg);
+      },
+      {
+        enableHighAccuracy: true, // Memaksa antena GPS fisik aktif
+        timeout: 10000,
+        maximumAge: 0
       }
-      const hint = document.getElementById("miniMapLocationHint");
-      if (hint) hint.textContent = `(GPS: ${locName})`;
-      showToast(`Lokasi GPS terdeteksi: ${locName}`);
-    };
-
-    const fallbackToIp = () => {
-      fetch("https://get.geojs.io/v1/ip/geo.json")
-        .then(res => res.json())
-        .then(data => {
-          if (data && data.latitude && data.longitude) {
-            const lat = Number(parseFloat(data.latitude).toFixed(5));
-            const lng = Number(parseFloat(data.longitude).toFixed(5));
-            applyCoords(lat, lng, data.city || "Lokasi Anda");
-          } else {
-            throw new Error("Empty geojs");
-          }
-        })
-        .catch(() => {
-          fetch("https://ipapi.co/json/")
-            .then(res => res.json())
-            .then(ipData => {
-              if (ipData && ipData.latitude && ipData.longitude) {
-                const lat = Number(parseFloat(ipData.latitude).toFixed(5));
-                const lng = Number(parseFloat(ipData.longitude).toFixed(5));
-                applyCoords(lat, lng, ipData.city || "Lokasi Anda");
-              } else {
-                showToast("Gagal mendeteksi lokasi otomatis. Silakan geser pin pada peta.");
-              }
-            })
-            .catch(() => showToast("Gagal mendeteksi lokasi GPS. Silakan ketik nama kota lalu klik Cari."));
-        });
-    };
-
-    if (navigator.geolocation && window.isSecureContext) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const lat = Number(pos.coords.latitude.toFixed(5));
-          const lng = Number(pos.coords.longitude.toFixed(5));
-          applyCoords(lat, lng, "Titik Presisi GPS");
-        },
-        () => fallbackToIp(),
-        { timeout: 5000, enableHighAccuracy: true }
-      );
-    } else {
-      fallbackToIp();
-    }
+    );
   });
 }
 
+// Automated Reverse Geocoding via OpenStreetMap Nominatim
+function fetchAddress(lat, lng) {
+  const displayEl = document.getElementById("displayAutoAlamat");
+  const inputAlamat = document.getElementById("inputAlamat");
+  const hintEl = document.getElementById("miniMapLocationHint");
+
+  if (displayEl) {
+    displayEl.innerHTML = '<span style="color:#94a3b8; font-style:italic;">📍 Menerjemahkan nama jalan & wilayah...</span>';
+  }
+
+  fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`)
+    .then(res => res.json())
+    .then(data => {
+      if (data && data.display_name) {
+        const addr = data.display_name;
+        if (displayEl) displayEl.textContent = addr;
+        if (inputAlamat) inputAlamat.value = addr;
+        if (hintEl) hintEl.textContent = `(Lokasi: ${addr.split(",")[0]})`;
+
+        if (state.miniMapMarker) {
+          state.miniMapMarker.bindPopup(
+            `<div style="font-size:12px; font-weight:600; line-height:1.4;">📍 ${escapeHtml(addr.split(",").slice(0, 3).join(","))}</div>`
+          ).openPopup();
+        }
+      } else {
+        const fallback = `Koordinat: ${lat}, ${lng}`;
+        if (displayEl) displayEl.textContent = fallback;
+        if (inputAlamat) inputAlamat.value = fallback;
+      }
+    })
+    .catch(() => {
+      const fallback = `Koordinat: ${lat}, ${lng}`;
+      if (displayEl) displayEl.textContent = fallback;
+      if (inputAlamat) inputAlamat.value = fallback;
+    });
+}
+
 function updateFormCoords(lat, lng) {
-  state.activeCoords = { lat: Number(lat.toFixed(5)), lng: Number(lng.toFixed(5)) };
+  state.activeCoords = { lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)) };
   const label = document.getElementById("miniMapCoordsText");
   if (label) label.textContent = `${state.activeCoords.lat}, ${state.activeCoords.lng}`;
+
+  // Ambil alamat otomatis via Nominatim OSM
+  fetchAddress(state.activeCoords.lat, state.activeCoords.lng);
 }
 
 // 6. Full Leaflet Map
@@ -1960,12 +1877,23 @@ window.openReportDetailModal = function (id) {
   const modal = document.getElementById("modalReportDetail");
   const body = document.getElementById("modalReportDetailBody");
   if (!modal || !body) return;
+  modal.dataset.reportId = id;
 
   const isAnon = report.isAnonymous || report.reporterName === "Anonim";
   const authorName = escapeHtml(report.reporterName || (isAnon ? "Anonim" : "Warga SIMPEL"));
   const urgency = getReportUrgency(report);
-  const hasUpvoted = isReportUpvoted(report.id);
+  const canUpvote = isCitizenLoggedIn();
+  const hasUpvoted = Boolean(report.has_upvoted);
   const upvoteCount = report.upvote_count || report.upvotes || 0;
+  const upvoteSectionHtml = canUpvote ? `
+      <div style="display:flex; justify-content:space-between; align-items:center; background:#fef2f2; border:1px solid #fecaca; padding:0.6rem 0.9rem; border-radius:8px;">
+        <span style="font-size:0.8rem; color:#991b1b; font-weight:600;">Dukungan publik terhadap aduan ini:</span>
+        <button type="button" class="btn-upvote btn-upvote-${report.id} ${hasUpvoted ? 'upvoted' : ''}" onclick="window.handleUpvoteClick(event, '${report.id}')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="${hasUpvoted ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
+          <span class="upvote-text">${hasUpvoted ? 'Telah Didukung' : 'Dukung Aduan'}</span>
+          <span class="upvote-count-badge upvote-count-${report.id}">${upvoteCount}</span>
+        </button>
+      </div>` : '';
 
   body.innerHTML = `
     <div class="detail-modal-grid">
@@ -1981,14 +1909,7 @@ window.openReportDetailModal = function (id) {
 
       <h3 style="font-size:1.15rem; font-weight:800; margin:0; color:#0f172a;">${escapeHtml(report.title)}</h3>
 
-      <div style="display:flex; justify-content:space-between; align-items:center; background:#fef2f2; border:1px solid #fecaca; padding:0.6rem 0.9rem; border-radius:8px;">
-        <span style="font-size:0.8rem; color:#991b1b; font-weight:600;">Dukungan publik terhadap aduan ini:</span>
-        <button type="button" class="btn-upvote btn-upvote-${report.id} ${hasUpvoted ? 'upvoted' : ''}" onclick="window.handleUpvoteClick(event, '${report.id}')">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="${hasUpvoted ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
-          <span class="upvote-text">${hasUpvoted ? 'Telah Didukung' : 'Dukung Aduan'}</span>
-          <span class="upvote-count-badge upvote-count-${report.id}">${upvoteCount}</span>
-        </button>
-      </div>
+      ${upvoteSectionHtml}
 
       <div class="detail-info-card">
         <div class="detail-info-row">
@@ -2049,10 +1970,12 @@ window.openReportDetailModal = function (id) {
 // 8. Statistik & Rekapitulasi (Screenshot 3)
 function renderStatistics() {
   const total = state.reports.length;
-  const completed = state.reports.filter(r => r.status === "selesai" || r.status === "Selesai").length;
+  const completed = state.reports.filter(r => normalizeStatus(r.status) === "selesai").length;
 
-  document.getElementById("kpiStatTotal").textContent = total;
-  document.getElementById("kpiStatTuntas").textContent = completed;
+  const kpiStatTotal = document.getElementById("kpiStatTotal");
+  const kpiStatTuntas = document.getElementById("kpiStatTuntas");
+  if (kpiStatTotal) kpiStatTotal.textContent = total;
+  if (kpiStatTuntas) kpiStatTuntas.textContent = completed;
 
   // Donut/Pie Klasifikasi
   const typeCounts = { PENGADUAN: 0, ASPIRASI: 0, "PERMINTAAN INFORMASI": 0 };
@@ -2062,11 +1985,12 @@ function renderStatistics() {
 
   const chartKlas = document.getElementById("chartKlasifikasi");
   if (chartKlas) {
+    const pengaduanPct = total > 0 ? (typeCounts.PENGADUAN / total) * 100 : 0;
     chartKlas.innerHTML = `
       <div style="display:flex; align-items:center; gap:1.5rem;">
         <svg width="120" height="120" viewBox="0 0 36 36">
           <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e2e8f0" stroke-width="5"/>
-          <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#c1121f" stroke-width="5" stroke-dasharray="${(typeCounts.PENGADUAN / total) * 100}, 100"/>
+          <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#c1121f" stroke-width="5" stroke-dasharray="${pengaduanPct}, 100"/>
         </svg>
         <div style="font-size:12px; display:flex; flex-direction:column; gap:4px;">
           <div><strong style="color:#c1121f;">Pengaduan:</strong> ${typeCounts.PENGADUAN} laporan</div>
@@ -2080,14 +2004,15 @@ function renderStatistics() {
   // Status Pie
   const chartStatPie = document.getElementById("chartStatusPie");
   if (chartStatPie) {
-    const pendingCount = state.reports.filter(r => r.status === "pending" || r.status === "Menunggu Verifikasi").length;
-    const processCount = state.reports.filter(r => r.status === "proses" || r.status === "Diproses").length;
+    const pendingCount = state.reports.filter(r => normalizeStatus(r.status) === "pending").length;
+    const processCount = state.reports.filter(r => normalizeStatus(r.status) === "proses").length;
+    const completedPct = total > 0 ? (completed / total) * 100 : 0;
 
     chartStatPie.innerHTML = `
       <div style="display:flex; align-items:center; gap:1.5rem;">
         <svg width="120" height="120" viewBox="0 0 36 36">
           <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e2e8f0" stroke-width="5"/>
-          <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#059669" stroke-width="5" stroke-dasharray="${(completed / total) * 100}, 100"/>
+          <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#059669" stroke-width="5" stroke-dasharray="${completedPct}, 100"/>
         </svg>
         <div style="font-size:12px; display:flex; flex-direction:column; gap:4px;">
           <div><strong style="color:#f59e0b;">Menunggu:</strong> ${pendingCount} aduan</div>
@@ -2149,12 +2074,19 @@ function renderPublicFeed() {
   const tabContainer = document.getElementById("feedRecentReportsTab");
   if (!homeContainer && !tabContainer) return;
 
+  const canUpvote = isCitizenLoggedIn();
+
   const buildFeedCard = (item) => {
     const isAnon = item.isAnonymous || item.reporterName === "Anonim";
     const authorName = escapeHtml(item.reporterName || (isAnon ? "Anonim" : "Warga SIMPEL"));
     const urgency = getReportUrgency(item);
-    const hasUpvoted = isReportUpvoted(item.id);
+    const hasUpvoted = Boolean(item.has_upvoted);
     const upvoteCount = item.upvote_count || item.upvotes || 0;
+    const upvoteBtnHtml = canUpvote ? `
+            <button type="button" class="btn-feed-upvote btn-upvote-${item.id} ${hasUpvoted ? 'upvoted' : ''}" onclick="window.handleUpvoteClick(event, '${item.id}')" title="Dukung aduan ini agar lekas ditangani petugas">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="${hasUpvoted ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
+              <span class="upvote-count-${item.id}">${upvoteCount}</span>
+            </button>` : '';
 
     return `
     <article class="lapor-card-feed" tabindex="0" onclick="window.openReportDetailModal('${item.id}')" title="Klik untuk melihat transparansi proses aduan ini">
@@ -2182,10 +2114,7 @@ function renderPublicFeed() {
           <span>${escapeHtml(item.district)}</span>
           <div style="display:flex; align-items:center; gap:0.6rem;">
             <span style="font-size:0.75rem; color:#64748b;">${item.date}</span>
-            <button type="button" class="btn-feed-upvote btn-upvote-${item.id} ${hasUpvoted ? 'upvoted' : ''}" onclick="window.handleUpvoteClick(event, '${item.id}')" title="Dukung aduan ini agar lekas ditangani petugas">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="${hasUpvoted ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
-              <span class="upvote-count-${item.id}">${upvoteCount}</span>
-            </button>
+            ${upvoteBtnHtml}
           </div>
         </div>
       </div>
@@ -2203,8 +2132,8 @@ function renderPublicFeed() {
 
   // Render Tab Laporan Masuk Terkini (Feed Grid jika ada)
   if (tabContainer) {
-    const filterCat = document.getElementById("filterFeedCategoryTab")?.value || "ALL";
-    const filteredReports = state.reports.filter(r => filterCat === "ALL" || r.category === filterCat);
+    const filterCat = normalizeCategory(document.getElementById("filterFeedCategoryTab")?.value || "ALL");
+    const filteredReports = state.reports.filter(r => filterCat === "all" || normalizeCategory(r.category) === filterCat);
     tabContainer.innerHTML = filteredReports.length > 0
       ? filteredReports.map(buildFeedCard).join("")
       : '<p style="color:#64748b; font-size:0.9rem; padding:2rem 0; text-align:center; grid-column:1/-1;">Belum ada laporan untuk kategori ini.</p>';
@@ -2240,33 +2169,29 @@ function renderPublicReportsTable() {
   if (!tbody) return;
 
   const searchVal = (document.getElementById("publicSearchInput")?.value || "").toLowerCase().trim();
-  const catVal = document.getElementById("filterFeedCategoryTab")?.value || "ALL";
+  const catVal = normalizeCategory(document.getElementById("filterFeedCategoryTab")?.value || "ALL");
 
   const allReports = state.reports || [];
 
   // Hitung KPI / Counter Status Publik
   const countAll = allReports.length;
-  const countPending = allReports.filter(r => (r.status || "").toLowerCase().includes("verifikasi") || r.status === "pending").length;
-  const countProcess = allReports.filter(r => (r.status || "").toLowerCase().includes("proses")).length;
-  const countDone = allReports.filter(r => (r.status || "").toLowerCase().includes("selesai")).length;
+  const countPending = allReports.filter(r => normalizeStatus(r.status) === "pending").length;
+  const countProcess = allReports.filter(r => normalizeStatus(r.status) === "proses").length;
+  const countDone = allReports.filter(r => normalizeStatus(r.status) === "selesai").length;
 
   if (document.getElementById("pubCountAll")) document.getElementById("pubCountAll").textContent = countAll;
   if (document.getElementById("pubCountPending")) document.getElementById("pubCountPending").textContent = countPending;
   if (document.getElementById("pubCountProcess")) document.getElementById("pubCountProcess").textContent = countProcess;
   if (document.getElementById("pubCountDone")) document.getElementById("pubCountDone").textContent = countDone;
 
+  const targetStatus = publicStatusFilter === "ALL" ? "all" : normalizeStatus(publicStatusFilter);
+
   const filtered = allReports.filter(item => {
     // 1. Filter Kategori
-    if (catVal !== "ALL" && item.category !== catVal) return false;
+    if (catVal !== "all" && normalizeCategory(item.category) !== catVal) return false;
 
     // 2. Filter Status
-    if (publicStatusFilter !== "ALL") {
-      const s = (item.status || "").toLowerCase();
-      const target = publicStatusFilter.toLowerCase();
-      if (target.includes("verifikasi") && !s.includes("verifikasi") && s !== "pending") return false;
-      if (target.includes("proses") && !s.includes("proses")) return false;
-      if (target.includes("selesai") && !s.includes("selesai")) return false;
-    }
+    if (targetStatus !== "all" && normalizeStatus(item.status) !== targetStatus) return false;
 
     // 3. Filter Search (No Tiket, Judul, Deskripsi, Wilayah, Alamat)
     if (searchVal) {
@@ -2292,6 +2217,8 @@ function renderPublicReportsTable() {
     return;
   }
 
+  const canUpvote = isCitizenLoggedIn();
+
   tbody.innerHTML = filtered.map(item => {
     const isAnon = item.isAnonymous || item.reporterName === "Anonim";
     const authorName = escapeHtml(item.reporterName || (isAnon ? "Anonim" : "Warga SIMPEL"));
@@ -2299,8 +2226,12 @@ function renderPublicReportsTable() {
       ? escapeHtml((item.description || "").slice(0, 95)) + "..."
       : escapeHtml(item.description || "");
     const urgency = getReportUrgency(item);
-    const hasUpvoted = isReportUpvoted(item.id);
+    const hasUpvoted = Boolean(item.has_upvoted);
     const upvoteCount = item.upvote_count || item.upvotes || 0;
+    const upvoteBtnHtml = canUpvote ? `
+            <button type="button" class="btn-table-upvote btn-upvote-${item.id} ${hasUpvoted ? 'upvoted' : ''}" onclick="window.handleUpvoteClick(event, '${item.id}')" title="Dukung aduan ini">
+              👍 <span class="upvote-count-${item.id}">${upvoteCount}</span>
+            </button>` : '';
 
     const photoHtml = item.photoUrl
       ? `<img src="${item.photoUrl}" alt="Bukti" class="table-photo-thumb" style="width:48px; height:36px; object-fit:cover; border-radius:4px; border:1px solid #cbd5e1; cursor:pointer;" onclick="window.openReportDetailModal('${item.id}')">`
@@ -2346,9 +2277,7 @@ function renderPublicReportsTable() {
         </td>
         <td style="text-align:center;">
           <div style="display:inline-flex; align-items:center; gap:0.35rem;">
-            <button type="button" class="btn-table-upvote btn-upvote-${item.id} ${hasUpvoted ? 'upvoted' : ''}" onclick="window.handleUpvoteClick(event, '${item.id}')" title="Dukung aduan ini">
-              👍 <span class="upvote-count-${item.id}">${upvoteCount}</span>
-            </button>
+            ${upvoteBtnHtml}
             <button type="button" class="btn-outline-red btn-sm" style="white-space:nowrap; padding:4px 8px; font-size:0.75rem;" onclick="window.openReportDetailModal('${item.id}')">
               Detail &rarr;
             </button>
@@ -2588,9 +2517,10 @@ function exportReportsCSV() {
 
 // 14. Utilities
 function getStatusClass(status) {
-  if (status === "Diproses") return "process";
-  if (status === "Selesai") return "completed";
-  if (status === "Ditolak") return "rejected";
+  const norm = normalizeStatus(status);
+  if (norm === "proses") return "process";
+  if (norm === "selesai") return "completed";
+  if (norm === "ditolak") return "rejected";
   return "pending";
 }
 

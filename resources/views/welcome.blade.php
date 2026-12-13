@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description"
     content="SIMPEL - Layanan Aspirasi dan Pengaduan Online Lingkungan Kota. Sampaikan laporan kerusakan lingkungan langsung kepada dinas berwenang.">
   <title>SIMPEL - Layanan Pengaduan Online Lingkungan Kota</title>
@@ -18,20 +18,77 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-  <!-- Application Favicon -->
-  <link rel="icon" type="image/png" href="/icon.png">
+  <!-- Application Favicon & PWA Icons -->
+  <link rel="icon" type="image/png" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
 
   <!-- Progressive Web App (PWA) Manifest & Meta Tags -->
-  <link rel="manifest" href="/manifest.json">
+  <link rel="manifest" href="/manifest.json" crossorigin="use-credentials">
   <meta name="theme-color" content="#c1121f">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="SIMPEL">
-  <link rel="apple-touch-icon" href="/icon.png">
 
-  <!-- Application Stylesheet -->
-  <link rel="stylesheet" href="styles.css">
+  <!-- PWA Capture Listener & SW Registration -->
+  <script>
+    window.deferredPrompt = null;
+    var isAndroid = /Android/i.test(navigator.userAgent);
+    var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+
+    if (isStandalone) {
+      document.documentElement.classList.add('pwa-standalone');
+    }
+
+    function showPwaBannerIfEligible() {
+      if (isAndroid && !isStandalone && window.deferredPrompt) {
+        var banner = document.getElementById('pwaInstallBanner');
+        if (banner) banner.classList.remove('hidden');
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      window.deferredPrompt = e;
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', showPwaBannerIfEligible);
+      } else {
+        showPwaBannerIfEligible();
+      }
+    });
+
+    window.addEventListener('appinstalled', function () {
+      window.deferredPrompt = null;
+      var banner = document.getElementById('pwaInstallBanner');
+      if (banner) banner.classList.add('hidden');
+      if (typeof showToast === 'function') {
+        showToast('Aplikasi SIMPEL berhasil terpasang di perangkat Anda!');
+      }
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' });
+      });
+    }
+
+    window.handlePwaInstallClick = async function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (!window.deferredPrompt) return;
+      try {
+        window.deferredPrompt.prompt();
+        var choice = await window.deferredPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          var banner = document.getElementById('pwaInstallBanner');
+          if (banner) banner.classList.add('hidden');
+        }
+      } catch (err) {}
+      window.deferredPrompt = null;
+    };
+  </script>
+
+  <!-- Application Stylesheet (Cache-Busting Aktif) -->
+  <link rel="stylesheet" href="/styles.css?v={{ time() }}">
 </head>
 
 <body>
@@ -327,33 +384,38 @@
               </div>
 
               <div class="form-field">
-                <div class="label-with-action">
-                  <label for="inputAlamat" class="field-label">Lokasi Kejadian Presisi <span
+                <div class="label-with-action" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                  <label class="field-label" style="margin-bottom: 0;">Lokasi Kejadian Presisi (Peta GPS) <span
                       class="req">*</span></label>
-                  <button type="button" class="action-btn-text" id="btnToggleMiniMap">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
-                      <line x1="8" y1="2" x2="8" y2="18"></line>
-                      <line x1="16" y1="6" x2="16" y2="22"></line>
+                  <button type="button" class="btn-outline-red btn-sm" id="btnGpsMiniMap" title="Kunci titik lokasi menggunakan GPS perangkat Anda" style="padding: 5px 12px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; border-radius: 8px;">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <circle cx="12" cy="12" r="3"></circle>
+                      <path d="M12 2v3m0 14v3M2 12h3m14 0h3"></path>
                     </svg>
-                    Tentukan Titik di Peta (GPS)
+                    <span>GPS Saya</span>
                   </button>
                 </div>
-                <input type="text" id="inputAlamat" class="field-input"
-                  placeholder="Masukkan alamat jalan atau patokan lokasi presisi" required>
 
-                <!-- Mini Leaflet Map Picker (Foldable) -->
-                <div id="miniMapPickerBox" class="mini-map-box hidden">
-                  <div class="mini-map-search-row">
-                    <input type="text" id="miniMapSearchInput" placeholder="Ketik nama kota / lokasi (misal: Bandung, Sumedang, Sukajadi)..." class="field-input field-input-sm">
-                    <button type="button" id="btnSearchMiniMap" class="btn-outline-red btn-sm">Cari</button>
-                    <button type="button" id="btnGpsMiniMap" class="btn-outline-red btn-sm" title="Deteksi GPS Saya">GPS Saya</button>
+                <!-- Leaflet Map Picker (Zero-Typing: Selalu Tampil Tanpa Input Pencarian Manual) -->
+                <div id="miniMapPickerBox" class="mini-map-box">
+                  <div id="formMiniMap" class="mini-leaflet-map" aria-label="Pilih koordinat pada peta" style="height: 220px; border-radius: 12px; border: 1px solid var(--border-color, #e2e8f0); overflow: hidden;"></div>
+
+                  <!-- Automated Address & Coordinates Display -->
+                  <div class="auto-address-box" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 14px; margin-top: 8px;">
+                    <div style="font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">
+                      📍 Alamat Terdeteksi Otomatis:
+                    </div>
+                    <div id="displayAutoAlamat" style="font-size: 12px; font-weight: 600; color: #0f172a; line-height: 1.4;">
+                      Memuat alamat lokasi...
+                    </div>
+                    <div class="coords-info-bar" style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed #cbd5e1; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #64748b;">
+                      <span>Koordinat: <strong id="miniMapCoordsText" style="font-family: monospace; color: #1e293b;">-6.9175, 107.6191</strong></span>
+                      <span class="mini-map-note" id="miniMapLocationHint" style="font-style: italic; color: #94a3b8; font-size: 10px;">(Geser pin 📍 untuk menyesuaikan)</span>
+                    </div>
                   </div>
-                  <div id="formMiniMap" class="mini-leaflet-map" aria-label="Pilih koordinat pada peta"></div>
-                  <div class="coords-info-bar">
-                    <span>Koordinat: <strong id="miniMapCoordsText">-7.2575, 112.7521</strong></span>
-                    <span class="mini-map-note" id="miniMapLocationHint">(Geser pin atau klik peta di kota Anda)</span>
-                  </div>
+
+                  <!-- Hidden Input Alamat: Terisi Otomatis via Reverse Geocoding OSM Nominatim -->
+                  <input type="hidden" id="inputAlamat" value="Lokasi GPS Terdeteksi">
                 </div>
               </div>
 
@@ -494,7 +556,7 @@
       </section>
 
       <!-- Banner Instalasi PWA (Progressive Web App) — Hanya untuk Guest & Masyarakat -->
-      <section id="pwaInstallBanner" class="pwa-install-banner">
+      <section id="pwaInstallBanner" class="pwa-install-banner hidden">
         <div class="pwa-banner-card">
           <div class="pwa-banner-left">
             <div class="pwa-icon-box">
@@ -507,7 +569,7 @@
             </div>
           </div>
           <div class="pwa-banner-actions">
-            <button type="button" id="btnPwaInstall" class="btn-pwa-install">
+            <button type="button" id="btnPwaInstall" class="btn-pwa-install" onclick="window.handlePwaInstallClick(event)">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                 <polyline points="7 10 12 15 17 10"></polyline>
@@ -515,9 +577,6 @@
               </svg>
               <span>Install Aplikasi</span>
             </button>
-            <div id="pwaIosHint" class="pwa-ios-hint hidden">
-              <span>💡 <strong>Pengguna iOS (iPhone/iPad):</strong> Tekan ikon <strong>Bagikan (Share)</strong> di Safari, lalu pilih <strong>'Tambah ke Layar Utama' (Add to Home Screen)</strong>.</span>
-            </div>
           </div>
         </div>
       </section>
@@ -546,9 +605,9 @@
             <!-- Filter Status -->
             <div class="tab-filter-pills" id="publicStatusPills">
               <button type="button" class="tab-pill active" data-status="ALL">Semua Aduan (<span id="pubCountAll">0</span>)</button>
-              <button type="button" class="tab-pill" data-status="Menunggu Verifikasi">Menunggu Verifikasi (<span id="pubCountPending">0</span>)</button>
-              <button type="button" class="tab-pill" data-status="Diproses">Sedang Diproses (<span id="pubCountProcess">0</span>)</button>
-              <button type="button" class="tab-pill" data-status="Selesai">Selesai Ditangani (<span id="pubCountDone">0</span>)</button>
+              <button type="button" class="tab-pill" data-status="pending">Menunggu Verifikasi (<span id="pubCountPending">0</span>)</button>
+              <button type="button" class="tab-pill" data-status="proses">Sedang Diproses (<span id="pubCountProcess">0</span>)</button>
+              <button type="button" class="tab-pill" data-status="selesai">Selesai Ditangani (<span id="pubCountDone">0</span>)</button>
             </div>
 
             <!-- Filter Kategori & Search Input -->
@@ -1093,6 +1152,53 @@
   <!-- Toast Notification Container -->
   <div id="laporToastContainer" class="toast-stack" aria-live="polite"></div>
 
+
+
+  <!-- Bottom Navigation Bar (Tampilan Native Mobile & Aplikasi PWA) -->
+  <nav class="app-bottom-nav" id="appBottomNav" aria-label="Navigasi Aplikasi">
+    <button type="button" class="bottom-nav-item active" data-tab="tabBeranda">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+      </svg>
+      <span>Beranda</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-tab="tabLaporanTerkini">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <line x1="16" y1="13" x2="8" y2="13"></line>
+        <line x1="16" y1="17" x2="8" y2="17"></line>
+      </svg>
+      <span>Aduan</span>
+    </button>
+    <button type="button" class="bottom-nav-item bottom-nav-fab" id="bottomNavLaporBtn" onclick="window.switchTab('tabBeranda'); setTimeout(function(){ document.getElementById('mainContent')?.scrollIntoView({ behavior: 'smooth' }); }, 150);">
+      <div class="fab-circle">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+      </div>
+      <span>Lapor</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-tab="tabPeta">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+        <line x1="8" y1="2" x2="8" y2="18"></line>
+        <line x1="16" y1="6" x2="16" y2="22"></line>
+      </svg>
+      <span>Peta</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-tab="tabStatistik">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="20" x2="18" y2="10"></line>
+        <line x1="12" y1="20" x2="12" y2="4"></line>
+        <line x1="6" y1="20" x2="6" y2="14"></line>
+      </svg>
+      <span>Statistik</span>
+    </button>
+  </nav>
+
   <!-- Footer Khas LAPOR! (Screenshot 1 & 2) -->
   <footer class="lapor-footer">
     <div class="footer-container">
@@ -1129,8 +1235,8 @@
   <!-- EmailJS SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
-  <!-- Main Script -->
-  <script src="app.js"></script>
+  <!-- Main Script (Cache-Busting Aktif) -->
+  <script src="/app.js?v={{ time() }}"></script>
 </body>
 
 </html>

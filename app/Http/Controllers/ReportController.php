@@ -9,6 +9,7 @@ use App\Services\UrgencyCalculator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
@@ -37,7 +38,10 @@ class ReportController extends Controller
                 }]);
             } else {
                 // Publik & Warga: Menampilkan transparansi aduan kota (kecuali yang rahasia)
-                $query->where('is_secret', false);
+                $query->where(function ($q) {
+                    $q->where('is_secret', false)
+                        ->orWhereNull('is_secret');
+                });
 
                 // Jika masyarakat meminta melihat aduan miliknya saja
                 if ($user && ($request->boolean('my_only') || $request->query('scope') === 'my')) {
@@ -64,7 +68,14 @@ class ReportController extends Controller
                 }
             }
 
-            $reports = $query->get()->map(fn ($r) => $this->formatReport($r, $isAdmin));
+            $upvotedReportIds = $user
+                ? ReportUpvote::where('user_id', $user->id)
+                    ->pluck('report_id')
+                    ->flip()
+                    ->all()
+                : [];
+
+            $reports = $query->get()->map(fn ($r) => $this->formatReport($r, $isAdmin, isset($upvotedReportIds[$r->id])));
 
             return response()->json([
                 'success' => true,
@@ -315,6 +326,14 @@ class ReportController extends Controller
     public function upvote(Request $request, string $ticketId): JsonResponse
     {
         try {
+            $user = $request->user('sanctum') ?? $request->user();
+            if (! $user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Sesi berakhir, silakan masuk kembali.',
+                ], 401);
+            }
+
             $report = Report::where('ticket_id', $ticketId)->first();
             if (! $report) {
                 return response()->json([
@@ -323,17 +342,9 @@ class ReportController extends Controller
                 ], 404);
             }
 
-            $ip = $request->ip() ?: '127.0.0.1';
-            $user = $request->user('sanctum') ?? $request->user();
-
-            // Cegah duplikasi upvote berdasarkan IP address atau identitas user
+            // Cegah duplikasi upvote hanya per user_id
             $alreadyVoted = ReportUpvote::where('report_id', $report->id)
-                ->where(function ($q) use ($ip, $user) {
-                    $q->where('ip_address', $ip);
-                    if ($user) {
-                        $q->orWhere('user_id', $user->id);
-                    }
-                })
+                ->where('user_id', $user->id)
                 ->exists();
 
             if ($alreadyVoted) {
@@ -344,19 +355,26 @@ class ReportController extends Controller
                 ], 422);
             }
 
-            ReportUpvote::create([
-                'report_id' => $report->id,
-                'ip_address' => $ip,
-                'user_id' => $user?->id,
-            ]);
+            $upvoteCount = DB::transaction(function () use ($report, $user): int {
+                ReportUpvote::create([
+                    'report_id' => $report->id,
+                    'user_id' => $user->id,
+                    'ip_address' => null,
+                ]);
 
-            $report->increment('upvote_count');
+                $total = ReportUpvote::where('report_id', $report->id)->count();
+                $report->upvote_count = $total;
+                $report->save();
+
+                return $total;
+            });
+
             $report->refresh();
 
             return response()->json([
                 'success' => true,
                 'message' => 'Dukungan untuk laporan ini berhasil ditambahkan.',
-                'upvote_count' => (int) $report->upvote_count,
+                'upvote_count' => $upvoteCount,
                 'urgency' => UrgencyCalculator::calculate($report),
             ], 200);
 
@@ -467,7 +485,7 @@ class ReportController extends Controller
         return $publicPath;
     }
 
-    private function formatReport(Report $r, bool $isAdmin): array
+    private function formatReport(Report $r, bool $isAdmin, bool $hasUpvoted = false): array
     {
         return [
             'id' => $r->ticket_id,
@@ -489,6 +507,7 @@ class ReportController extends Controller
             'photoUrl' => $r->photo_path,
             'upvote_count' => (int) ($r->upvote_count ?? 0),
             'upvotes' => (int) ($r->upvote_count ?? 0),
+            'has_upvoted' => $hasUpvoted,
             'urgency' => UrgencyCalculator::calculate($r),
             'completedAt' => $r->completed_at ? $r->completed_at->toISOString() : null,
             'created_at' => $r->created_at ? $r->created_at->toISOString() : null,

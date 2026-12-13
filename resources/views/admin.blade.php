@@ -3,8 +3,27 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Portal Petugas — SIMPEL (Sistem Informasi Pelaporan Lingkungan Kota)</title>
+
+  <!-- PWA Manifest & Meta Tags -->
+  <link rel="manifest" href="/manifest.json" crossorigin="use-credentials">
+  <meta name="theme-color" content="#c1121f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SIMPEL">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+
+  <!-- Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' })
+          .catch(function (err) { console.warn('[PWA] SW note:', err); });
+      });
+    }
+  </script>
 
   <!-- Google Fonts: Inter & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,8 +39,8 @@
   <!-- Application Favicon -->
   <link rel="icon" type="image/png" href="/icon.png">
 
-  <!-- Main Style -->
-  <link rel="stylesheet" href="styles.css">
+  <!-- Main Style (Cache-Busting Aktif) -->
+  <link rel="stylesheet" href="/styles.css?v={{ time() }}">
 
   <style>
     /* ==============================================================
@@ -840,8 +859,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
-  <!-- Dedicated Admin Script -->
-  <script src="admin.js"></script>
+  <!-- Dedicated Admin Script (Cache-Busting Aktif) -->
+  <script src="/admin.js?v={{ time() }}"></script>
 </body>
 
 </html>
