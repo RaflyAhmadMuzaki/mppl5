@@ -199,18 +199,6 @@ CREATE TABLE `otp_codes` (
   `created_at` timestamp NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data untuk tabel `otp_codes`
---
-
-INSERT INTO `otp_codes` (`id`, `email`, `otp_code`, `expires_at`, `is_used`, `created_at`) VALUES
-(1, 'warga_baru@test.com', '428123', '2026-10-16 16:14:23', 1, '2026-10-16 09:13:48'),
-(2, 'raflyahmadmuzaki14@gmail.com', '718427', '2026-10-16 16:25:28', 1, '2026-10-16 09:16:50'),
-(3, 'raisyafathuljabbar@gmail.com', '812282', '2026-10-16 16:42:39', 1, '2026-10-16 09:18:34'),
-(4, 'raflyahmadmuzaki14@gmail.com', '201062', '2026-10-16 17:05:08', 1, '2026-10-16 09:25:28'),
-(5, 'raisyafathuljabbar@gmail.com', '262802', '2026-10-16 16:43:47', 1, '2026-10-16 09:42:39'),
-(6, 'raflyahmadmuzaki14@gmail.com', '436266', '2026-10-16 17:05:42', 1, '2026-10-16 10:05:08');
-
 -- --------------------------------------------------------
 
 --
@@ -329,10 +317,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `nama`, `email`, `password`, `role`, `email_verified_at`, `created_at`, `updated_at`) VALUES
-(1, 'Administrator SIMPEL', 'admin@simpel.go.id', '$2y$12$t9bjSLLUkNGpnnIywUPqG.x5WJYLMoCeepm1wUpP9mBk8ej0XcUDu', 'admin', NULL, '2026-10-16 09:08:33', '2026-10-16 09:08:33'),
-(2, 'Warga Baru', 'warga_baru@test.com', NULL, 'masyarakat', NULL, '2026-10-16 09:14:23', '2026-10-16 09:14:23'),
-(3, 'Raisyafathuljabbar', 'raisyafathuljabbar@gmail.com', NULL, 'masyarakat', NULL, '2026-10-16 09:43:47', '2026-10-16 09:43:47'),
-(4, 'Raflyahmadmuzaki14', 'raflyahmadmuzaki14@gmail.com', NULL, 'masyarakat', NULL, '2026-10-16 10:05:42', '2026-10-16 10:05:42');
+(1, 'Administrator SIMPEL', 'admin@simpel.go.id', '$2y$12$t9bjSLLUkNGpnnIywUPqG.x5WJYLMoCeepm1wUpP9mBk8ej0XcUDu', 'admin', NULL, '2026-10-16 09:08:33', '2026-10-16 09:08:33');
 
 --
 -- Indexes for dumped tables
@@ -511,7 +496,7 @@ ALTER TABLE `migrations`
 -- AUTO_INCREMENT untuk tabel `otp_codes`
 --
 ALTER TABLE `otp_codes`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT untuk tabel `penugasan`
@@ -541,7 +526,7 @@ ALTER TABLE `riwayat_status`
 -- AUTO_INCREMENT untuk tabel `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- Ketidakleluasaan untuk tabel pelimpahan (Dumped Tables)
